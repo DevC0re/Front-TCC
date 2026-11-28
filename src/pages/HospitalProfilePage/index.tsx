@@ -1,11 +1,13 @@
 import s from "./HospitalProfilePage.module.scss";
 import { HospitalCard } from "../../components/HospitalCard";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useOutletContext } from "react-router-dom";
 import { Hospitals } from "../../data/Hospital";
 import { Clock, Globe, Phone } from "lucide-react";
 import { ComingSoon } from "../../components/ComingSoon";
 import { Navbar } from "../../components/Navbar";
-import { useEffect,useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FavoritesContext }
+  from "../../components/ProtectedRoute";
 
 import {
   addReview,
@@ -20,7 +22,8 @@ export function HospitalProfilePage() {
   const chosenHospital = Hospitals.find(
     (hospital) => hospital.id === Number(id)
   );
-
+  const { favoriteIds, toggleFavorite } =
+    useOutletContext<FavoritesContext>();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
@@ -64,11 +67,11 @@ export function HospitalProfilePage() {
     setComment("");
   }
   function handleGoToReview() {
-  reviewSectionRef.current?.scrollIntoView({
-    behavior: "smooth",
-    block: "start",
-  });
-}
+    reviewSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
 
   return (
     <>
@@ -84,11 +87,15 @@ export function HospitalProfilePage() {
 
           {chosenHospital && (
             <HospitalCard
-            {...chosenHospital}
+              {...chosenHospital}
               variant="profile"
               waitingTime={chosenHospital.waitingTime}
               onReviewClick={handleGoToReview}
-              />
+              favorite={favoriteIds.includes(chosenHospital.id)}
+              onToggleFavorite={() =>
+                toggleFavorite(chosenHospital.id)
+              }
+            />
           )}
 
           <div className={s.cardWrapper}>
@@ -139,9 +146,9 @@ export function HospitalProfilePage() {
 
           {/* ÁREA DE AVALIAÇÃO */}
           {chosenHospital && (
-            <div 
-            ref={reviewSectionRef}
-            className={s.reviewSection}>
+            <div
+              ref={reviewSectionRef}
+              className={s.reviewSection}>
               <div className={s.reviewForm}>
                 <h1>Avaliar hospital</h1>
 
@@ -152,7 +159,7 @@ export function HospitalProfilePage() {
                 <div className={s.stars}>
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
-                    key={star}
+                      key={star}
                       type="button"
                       className={s.starButton}
                       onClick={() => setRating(star)}
@@ -218,12 +225,12 @@ export function HospitalProfilePage() {
                     </div>
                   ))
                 )}
-                  </div>
+              </div>
             </div>
           )
-        }
+          }
         </div>
-        </div>
-        </>
+      </div>
+    </>
   )
 }
