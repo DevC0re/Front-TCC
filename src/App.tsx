@@ -6,6 +6,8 @@ import { HospitalProfilePage } from "./pages/HospitalProfilePage";
 import { RegisterPage } from "./pages/SignInPage";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AgreementsPage } from "./pages/AgreementsPage";
+import { FavoritesPage } from "./pages/FavoritePage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 function App() {
   return (
     <>
@@ -14,12 +16,14 @@ function App() {
           <Route path="/Signup" element={<RegisterPage />} />
 
           <Route path="/" element={<LoginPage />} />
+          <Route path="*" element={<NotFoundPage />} />
           <Route element={<ProtectRoute />}>
             <Route path="/home" element={<HomePage />} />
             <Route path="/profile" element={<UserProfilePage />} />
 
             <Route path="/hospital/:id" element={<HospitalProfilePage />} />
             <Route path="/convenio/:name" element={<AgreementsPage />} />
+            <Route path="/favorite" element={<FavoritesPage/>}/>
           </Route>
         </Routes>
       </BrowserRouter>
