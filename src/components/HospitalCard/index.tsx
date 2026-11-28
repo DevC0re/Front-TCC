@@ -16,6 +16,7 @@ interface Data {
   onReviewClick?: () => void;
   phone?: string;
   onRouteClick?: () => void;
+  onToggleFavorite?: () => void;
 }
 export function HospitalCard({
   onReviewClick,
@@ -31,9 +32,8 @@ export function HospitalCard({
   variant,
   phone,
   onRouteClick,
+  onToggleFavorite,
 }: Data) {
-  const [favoritoAtual, setFavoritoAtual] = useState(favorite);
-
   if (variant === "convenio") {
     return (
       <article className={s.convenioCard}>
@@ -126,14 +126,18 @@ export function HospitalCard({
         <h1 className={s.favoriteText}>{name}</h1>
         <button
           type="button"
-          aria-label={`Favoritar ${name}`}
+          aria-label={
+            favorite ? `Remover ${name} dos favoritos` : `Favoritar ${name}`
+          }
+          aria-pressed={favorite}
+          disabled={!onToggleFavorite}
           onClick={(event) => {
             event.stopPropagation();
-            setFavoritoAtual(!favoritoAtual);
+            onToggleFavorite?.();
           }}
           className={s.favoriteIcon}
         >
-          <Heart fill={favoritoAtual ? "currentColor" : "none"} />
+          <Heart fill={favorite ? "currentColor" : "none"} />
         </button>
       </div>
 
