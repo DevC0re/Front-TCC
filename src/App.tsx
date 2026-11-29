@@ -1,38 +1,34 @@
-import { HomePage } from "./pages/HomePage"
-import { LoginPage } from "./pages/LoginPage"
-import { ProtectRoute } from "./components/ProtectedRoute"
+import { UserProfilePage } from "./pages/UserProfilePage";
+import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
+import { ProtectRoute } from "./components/ProtectedRoute";
 import { HospitalProfilePage } from "./pages/HospitalProfilePage";
-import { RegisterPage } from "./pages/SignInPage"
-import { BrowserRouter, Route, Routes } from "react-router-dom"
-import { VerifyCodePage } from "./pages/PasswordRecovery/VerifyCodePage";
+import { RegisterPage } from "./pages/SignInPage";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AgreementsPage } from "./pages/AgreementsPage";
+import { FavoritesPage } from "./pages/FavoritePage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 function App() {
-
   return (
     <>
       <BrowserRouter>
         <Routes>
-
           <Route path="/Signup" element={<RegisterPage />} />
 
           <Route path="/" element={<LoginPage />} />
+          <Route path="*" element={<NotFoundPage />} />
           <Route element={<ProtectRoute />}>
             <Route path="/home" element={<HomePage />} />
+            <Route path="/profile" element={<UserProfilePage />} />
 
-            <Route
-              path="/hospital/:id"
-              element={<HospitalProfilePage />}
-            />
+            <Route path="/hospital/:id" element={<HospitalProfilePage />} />
+            <Route path="/convenio/:name" element={<AgreementsPage />} />
+            <Route path="/favorites" element={<FavoritesPage/>}/>
           </Route>
-
-            <Route
-              path="/VerifyAccount"
-              element={<VerifyCodePage />}
-            />
         </Routes>
       </BrowserRouter>
-
     </>
-  )
+  );
 }
 
-export default App
+export default App;
