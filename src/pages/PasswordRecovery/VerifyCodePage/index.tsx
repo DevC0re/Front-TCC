@@ -7,6 +7,16 @@ import { Button } from "../../../components/Button";
 import axios from "axios";
 
 
+interface password{
+    password: string;
+    confirmPassword: string;
+}
+
+interface errorPassword{
+    password?: string;
+    confirmpassword?:string;
+}
+
 export function VerifyCodePage() {
   const navigate = useNavigate();
 
