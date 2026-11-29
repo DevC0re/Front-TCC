@@ -1,9 +1,9 @@
 import s from "./HospitalProfilePage.module.scss";
 import { HospitalCard } from "../../components/HospitalCard";
-import { useNavigate, useParams, useOutletContext } from "react-router-dom";
+import { useParams, useOutletContext } from "react-router-dom";
 import { Hospitals } from "../../data/Hospital";
 import { Clock, Globe, Phone } from "lucide-react";
-import { ComingSoon } from "../../components/ComingSoon";
+import { NotFoundPage } from "../NotFoundPage";
 import { Navbar } from "../../components/Navbar";
 import { useRef, useState } from "react";
 import type { FavoritesContext }
@@ -21,8 +21,6 @@ export function HospitalProfilePage() {
 }
 
 function HospitalProfile({ hospitalId }: { hospitalId: number }) {
-  const navigate = useNavigate();
-
   const chosenHospital = Hospitals.find(
     (hospital) => hospital.id === hospitalId
   );
@@ -68,13 +66,10 @@ function HospitalProfile({ hospitalId }: { hospitalId: number }) {
     });
   }
 
+  if (!chosenHospital) return <NotFoundPage />;
+
   return (
     <>
-      <ComingSoon
-        isOpen={chosenHospital === undefined}
-        onClose={() => navigate("/home")}
-      />
-
       <div className={s.body}>
         <Navbar />
 
