@@ -1,4 +1,4 @@
-import s from "./FavoritesPage.module.scss";
+import s from "./FavoritePage.module.scss";
 import { Navbar } from "../../components/Navbar";
 import { Input } from "../../components/Input";
 import { HospitalCard } from "../../components/HospitalCard";

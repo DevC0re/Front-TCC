@@ -1,6 +1,5 @@
 import s from "./HospitalCard.module.scss";
 import { Heart, MapPin, Star, Phone } from "lucide-react";
-import { useState } from "react";
 
 interface Data {
   onOpen?: () => void;

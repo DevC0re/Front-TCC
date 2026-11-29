@@ -5,7 +5,7 @@ import { Hospitals } from "../../data/Hospital";
 import { Clock, Globe, Phone } from "lucide-react";
 import { ComingSoon } from "../../components/ComingSoon";
 import { Navbar } from "../../components/Navbar";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { FavoritesContext }
   from "../../components/ProtectedRoute";
 
@@ -17,28 +17,23 @@ import {
 
 export function HospitalProfilePage() {
   const { id } = useParams();
+  return <HospitalProfile key={id} hospitalId={Number(id)} />;
+}
+
+function HospitalProfile({ hospitalId }: { hospitalId: number }) {
   const navigate = useNavigate();
 
   const chosenHospital = Hospitals.find(
-    (hospital) => hospital.id === Number(id)
+    (hospital) => hospital.id === hospitalId
   );
   const { favoriteIds, toggleFavorite } =
     useOutletContext<FavoritesContext>();
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviews, setReviews] = useState<Review[]>(() =>
+    chosenHospital ? getReviewByHospital(chosenHospital.id) : []
+  );
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const reviewSectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!chosenHospital) {
-      setReviews([]);
-      return;
-    }
-
-    setReviews(
-      getReviewByHospital(chosenHospital.id)
-    );
-  }, [chosenHospital?.id]);
 
   function handleReviewSubmit() {
     if (!chosenHospital || rating === 0) return;

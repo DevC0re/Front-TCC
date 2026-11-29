@@ -23,7 +23,7 @@ function App() {
 
             <Route path="/hospital/:id" element={<HospitalProfilePage />} />
             <Route path="/convenio/:name" element={<AgreementsPage />} />
-            <Route path="/favorite" element={<FavoritesPage/>}/>
+            <Route path="/favorites" element={<FavoritesPage/>}/>
           </Route>
         </Routes>
       </BrowserRouter>
