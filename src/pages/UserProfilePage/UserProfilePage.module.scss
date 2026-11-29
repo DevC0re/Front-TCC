@@ -291,6 +291,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+
+  > button {
+    max-width: 100%;
+  }
 }
 
 .emptyAddresses {
@@ -324,11 +328,8 @@
       width: 100%;
     }
   }
-
-  .addressFormActions > button {
-    flex: 1;
-  }
 }
+
 .cepSearch {
   display: flex;
   align-items: center;
@@ -345,6 +346,35 @@
     white-space: nowrap;
   }
 }
+
+@media (max-width: 1400px) {
+  .cepSearch > button {
+    width: auto;
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  .addressFormActions > button {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .cepSearch {
+    flex-wrap: wrap;
+
+    > div {
+      flex-basis: 100%;
+    }
+
+    > button {
+      width: 100%;
+    }
+  }
+}
+
 @media (max-width: 700px) {
   .main {
     padding-bottom: 88px;

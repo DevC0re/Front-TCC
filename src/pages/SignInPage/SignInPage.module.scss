@@ -101,3 +101,55 @@
     color: $neutral-500;
     font-size: 20px;
 }
+
+@media (max-width: 1400px), (max-height: 900px) {
+  .rightSection {
+    min-width: 0;
+    gap: 24px;
+    padding: 32px 24px;
+  }
+
+  .text {
+    padding-top: 0;
+  }
+
+  .form {
+    width: min(100%, 400px);
+    gap: 16px;
+  }
+
+  .form input,
+  .form > button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .loginTxt,
+  .termsNotice {
+    margin-top: 0;
+  }
+
+  .terms {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .leftSection img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .leftSection::after {
+    height: min(800px, 100%);
+  }
+}
+
+@media (max-width: 900px) {
+  .leftSection {
+    display: none;
+  }
+
+  .rightSection {
+    padding-inline: 16px;
+  }
+}
