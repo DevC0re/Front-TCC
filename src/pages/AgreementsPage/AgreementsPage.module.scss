@@ -1,12 +1,14 @@
 @use "../../style/utils/variables" as *;
 
 .body {
+  display: flex;
   min-height: 100vh;
   background-color: $sky-blue;
 }
 
 .main {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   max-width: 1600px;
   box-sizing: border-box;
 
@@ -120,16 +122,6 @@
   color: $neutral-600;
 }
 
-.emptyHospitals {
-  padding: 40px 20px;
-
-  background-color: $white;
-  border-radius: 12px;
-
-  text-align: center;
-  color: $neutral-500;
-}
-
 @media (max-width: 768px) {
   .main {
     padding: 20px;
@@ -149,5 +141,32 @@
     h2 {
       font-size: 32px;
     }
+  }
+}
+
+@media (max-width: 700px) {
+  .main {
+    padding-bottom: 96px;
+  }
+}
+
+@media (max-width: 600px) {
+  .main {
+    padding-inline: 16px;
+    padding-top: 16px;
+    gap: 20px;
+  }
+
+  .convenioInfo {
+    padding: 16px;
+  }
+
+  .convenioLogo {
+    padding: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .hospitalList {
+    gap: 16px;
   }
 }
