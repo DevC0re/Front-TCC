@@ -1,22 +1,35 @@
-import type { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
+import { isTokenValid } from "../../style/utils/utils";
+import { useState } from "react";
 
-interface ProtectRouteProps {
-
-    children: ReactNode
+export interface FavoritesContext {
+  favoriteIds: number[];
+  toggleFavorite: (id: number) => void;
 }
 
-export function ProtectRoute({ children }: ProtectRouteProps) {
+export function ProtectRoute() {
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
 
+  function toggleFavorite(id: number) {
+    setFavoriteIds((previous) =>
+      previous.includes(id)
+        ? previous.filter((item) => item !== id)
+        : [...previous, id],
+    );
+  }
 
-    const sign = localStorage.getItem("isLoggedIn")
+  const token = localStorage.getItem("token");
 
-    if (sign !== "true") {
-        return <Navigate to={"/"} />
+  if (!token || !isTokenValid(token)) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userName");
 
-    }
+    return <Navigate to="/" replace />;
+  }
 
-    return children
-
-
+ return (
+  <Outlet
+    context={{ favoriteIds, toggleFavorite }}
+  />
+);
 }

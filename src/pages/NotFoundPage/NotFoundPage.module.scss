@@ -1,0 +1,164 @@
+@use "../../style/utils/variables" as *;
+
+.body {
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 32px 48px;
+
+  background-color: $sky-blue;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  color: $navy;
+  font-size: 26px;
+  font-weight: 700;
+
+  img {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+  }
+}
+
+.content {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 16px;
+  padding: 32px 0;
+
+  text-align: center;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(24px, 4vw, 36px);
+    color: $navy;
+  }
+
+  p {
+    max-width: 450px;
+    margin: 0;
+
+    font-size: 16px;
+    color: $neutral-600;
+  }
+}
+
+.errorCode {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  max-width: 420px;
+
+  span {
+    font-size: clamp(100px, 20vw, 200px);
+    font-weight: 800;
+    line-height: 1.2;
+
+    color: $navy;
+    opacity: 0.14;
+  }
+}
+
+.heartbeat {
+  position: absolute;
+  width: 100%;
+
+  color: $teal;
+  pointer-events: none;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.homeButton,
+.backButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+  padding: 14px 24px;
+
+  border: none;
+  border-radius: 12px;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $navy;
+    outline-offset: 4px;
+  }
+}
+
+.homeButton {
+  background-color: $navy;
+  color: $white;
+}
+
+.backButton {
+  background-color: transparent;
+  color: $navy;
+}
+
+.footer {
+  text-align: center;
+  color: $neutral-600;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .body {
+    padding: 20px;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+
+  .content p {
+    font-size: 14px;
+  }
+
+  .actions {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .homeButton,
+  .backButton {
+    width: 100%;
+  }
+}
