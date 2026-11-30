@@ -21,7 +21,8 @@ api.interceptors.response.use(
     (error)=>{
         if (
             error.response?.status === 401 && 
-            error.config.url !== "/login"
+            error.config.url !== "/login"  && 
+            error.config.url !== "/login/google"
         ) {
             
             localStorage.removeItem("token");

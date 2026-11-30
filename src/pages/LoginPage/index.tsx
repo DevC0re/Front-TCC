@@ -2,16 +2,21 @@ import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import hospital from "../../assets/Hospital.jpg";
 import s from "./LoginPage.module.scss";
-import google from "../../assets/googleIcon.svg"
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import {login} from "../../service/authService"
+import { data, Link, useNavigate } from "react-router-dom";
+import {login, loginGoogle } from "../../service/authService"
 import axios from "axios";
+import { GoogleLogin } from "@react-oauth/google";
+import type { CredentialResponse } from "@react-oauth/google";
+import { jwtDecode } from "jwt-decode";
 
 interface LoginForm {
   email: string;
   password:string;
+}
+interface GoogleUser{
+  userName?: string
 }
 
 
@@ -73,6 +78,61 @@ export function LoginPage() {
 
   }
 
+  const handleSuccess = async (response: CredentialResponse) => {
+  
+    const cred = response.credential
+
+    if (!cred) {
+      setError("Não foi possível entrar com o Google. Tente novamente.");
+      return
+    }
+    try {
+
+      setError("")
+
+      setIsLoading(true)
+
+      const apiResponse = await loginGoogle({
+        idToken : cred
+  
+      })
+      const token = apiResponse.data;
+      localStorage.setItem("token", token);
+
+      
+
+      const googleUser = jwtDecode<GoogleUser>(cred);
+      localStorage.setItem("userName", googleUser.userName?.trim() || "Usuário");
+
+      navigate("/home")
+
+    } catch (error) {
+      
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          
+          setError("Não foi possivel validar a sua conta Google")
+        }
+          else if (error.response?.status === 403) {
+          
+          setError("Acesso não autorizado")
+        }
+          else if (error.response?.status === 500) {
+          
+          setError("Erro no servidor tente novamente mais tarde")
+        }
+      }else{
+        setError("Não foi possível entrar com o Google. Tente novamente.");
+      }
+    }finally{
+      setIsLoading(false)
+    }
+
+    
+}
+const handleFailure = ()=>{
+  setError("Não foi possível entrar com o Google. Tente novamente.");
+}
 
   return (
     <div className={s.registerContainer}>
@@ -86,7 +146,7 @@ export function LoginPage() {
 
           <div className={s.field}>
             <label htmlFor="email">E-mail</label>
-
+e recebemos no handleSuccess, é um 
             <Input
               type="email"
               id="email"
@@ -138,7 +198,10 @@ export function LoginPage() {
         </form >
 
         <div className={s.googleContainer}>
-          <button className={s.loginGoogle}> <img src={google} alt="Logo do google" />Faça login com o google</button>
+        <GoogleLogin
+        onSuccess={handleSuccess}
+        onError={handleFailure}
+        />
         </div>
 
         <div className={s.signInTxt}>
