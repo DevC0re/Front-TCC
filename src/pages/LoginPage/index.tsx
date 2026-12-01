@@ -55,16 +55,17 @@ export function LoginPage() {
         senha: lForm.password,
   
       })
-      const { token, name } = response.data;
+      const token = response.data;
+      localStorage.setItem("userName", "Usuário");
+      console.log("Resposta da API:", response);
       localStorage.setItem("token", token);
-      localStorage.setItem("userName", name?.trim() || "Usuário");
       navigate("/home")
 
     } catch (error) {
 
-  
+      console.error("Erro capturado no catch:", error);
       if (axios.isAxiosError(error)) {
-        if (error.response?.status === 403) {
+        if (error.response?.status === 401) {
           
           setError("E-mail ou senhas incorretos")
         }
@@ -146,7 +147,6 @@ const handleFailure = ()=>{
 
           <div className={s.field}>
             <label htmlFor="email">E-mail</label>
-e recebemos no handleSuccess, é um 
             <Input
               type="email"
               id="email"
@@ -198,10 +198,10 @@ e recebemos no handleSuccess, é um
         </form >
 
         <div className={s.googleContainer}>
-        <GoogleLogin
+        {/* <GoogleLogin
         onSuccess={handleSuccess}
         onError={handleFailure}
-        />
+        /> */}
         </div>
 
         <div className={s.signInTxt}>
