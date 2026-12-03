@@ -6,13 +6,12 @@ import { Button } from "../../components/Button";
 
 import {
   getCurrentUser,
-  updateCurrentUser,
-  getConvenios,
-  updateCurrentUserConvenio,
-  type Convenio,
+  updateUserName,
+  updateUserPhoto,
+  deleteUserPhoto,
   type UserProfile,
-  type UpdateUserProfile,
 } from "../../service/userService";
+import { useHospitals } from "../../contexts/HospitalContext";
 import { AddressCard } from "../../components/AddressCard";
 
 import { AddressMap } from "../../components/AddressMap";
@@ -53,14 +52,14 @@ const validStates = new Set(
 
 export function UserProfilePage() {
   const [userData, setUserData] = useState<UserProfile | null>(null);
-  const [profileDraft, setProfileDraft] = useState<UpdateUserProfile | null>(null);
+  const [profileDraft, setProfileDraft] = useState<string | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profileLoadError, setProfileLoadError] = useState("");
   const [profileError, setProfileError] = useState("");
+  const [savingPhoto, setSavingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState("");
 
-  const [convenios, setConvenios] = useState<Convenio[]>([]);
-  const [loadingConvenios, setLoadingConvenios] = useState(true);
-  const [convenioLoadError, setConvenioLoadError] = useState("");
+  const { convenios, preferences, loading: loadingConvenios, error: convenioLoadError, setConvenio, clearConvenio } = useHospitals();
   const [convenioError, setConvenioError] = useState("");
   const [selectedConvenio, setSelectedConvenio] = useState("");
   const [isEditingConvenio, setIsEditingConvenio] = useState(false);
@@ -88,7 +87,7 @@ export function UserProfilePage() {
     let active = true;
 
     getCurrentUser()
-      .then(({ data }) => {
+      .then((data) => {
         if (active) setUserData(data);
       })
       .catch(() => {
@@ -96,17 +95,6 @@ export function UserProfilePage() {
       })
       .finally(() => {
         if (active) setLoadingProfile(false);
-      });
-
-    getConvenios()
-      .then(({ data }) => {
-        if (active) setConvenios(data);
-      })
-      .catch(() => {
-        if (active) setConvenioLoadError("Não foi possível carregar a lista de convênios.");
-      })
-      .finally(() => {
-        if (active) setLoadingConvenios(false);
       });
 
     getAddresses()
@@ -128,60 +116,17 @@ export function UserProfilePage() {
 
   function startProfileEdit() {
     if (!userData || userSaveLock.current) return;
-
     setProfileError("");
-    setProfileDraft({
-      name: userData.name ?? "",
-      email: userData.email ?? "",
-      phone: userData.phone ?? "",
-      birthDate: userData.birthDate?.slice(0, 10) ?? "",
-    });
-  }
-
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const { id, value } = event.currentTarget;
-    setProfileDraft((previous) => previous && { ...previous, [id]: value });
+    setProfileDraft(userData.name ?? "");
   }
 
   async function handleUpdateProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!profileDraft || userSaveLock.current) return;
+    if (profileDraft === null || userSaveLock.current) return;
 
-    const data = {
-      name: profileDraft.name.trim(),
-      email: profileDraft.email.trim(),
-      phone: profileDraft.phone.trim(),
-      birthDate: profileDraft.birthDate,
-    };
-    const phoneDigits = data.phone.replace(/\D/g, "");
-    const today = new Date();
-    const birthDate = new Date(data.birthDate + "T00:00:00");
-    const [year, month, day] = data.birthDate.split("-").map(Number);
-
-    if (!data.name || !/\p{L}/u.test(data.name)) {
+    const name = profileDraft.trim();
+    if (!name || !/\p{L}/u.test(name)) {
       setProfileError("Informe um nome válido.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-      setProfileError("Informe um e-mail válido.");
-      return;
-    }
-    if (
-      !/^\+?[\d() .-]+$/.test(data.phone) || !/^(?:55)?\d{10,11}$/.test(phoneDigits) ||
-      (data.phone.startsWith("+") && !/^55\d{10,11}$/.test(phoneDigits))
-    ) {
-      setProfileError("Informe um telefone com DDD, com 10 ou 11 dígitos, e código +55 opcional.");
-      return;
-    }
-    if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(data.birthDate) ||
-      year < 1 ||
-      birthDate.getFullYear() !== year ||
-      birthDate.getMonth() + 1 !== month ||
-      birthDate.getDate() !== day ||
-      birthDate > today
-    ) {
-      setProfileError("Informe uma data de nascimento válida, sem usar uma data futura.");
       return;
     }
 
@@ -189,7 +134,7 @@ export function UserProfilePage() {
     setSavingUser("profile");
     setProfileError("");
     try {
-      const { data: updated } = await updateCurrentUser(data);
+      const { data: updated } = await updateUserName(name);
       setUserData(updated);
       setProfileDraft(null);
     } catch {
@@ -200,8 +145,50 @@ export function UserProfilePage() {
     }
   }
 
+  async function handlePhotoUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      setPhotoError("Use uma imagem JPEG ou PNG.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoError("A imagem deve ter no máximo 5MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setSavingPhoto(true);
+    setPhotoError("");
+    try {
+      const { data } = await updateUserPhoto(file);
+      setUserData(data);
+    } catch {
+      setPhotoError("Não foi possível atualizar a foto.");
+    } finally {
+      setSavingPhoto(false);
+      event.target.value = "";
+    }
+  }
+
+  async function handlePhotoDelete() {
+    setSavingPhoto(true);
+    setPhotoError("");
+    try {
+      const { data } = await deleteUserPhoto();
+      setUserData(data);
+    } catch {
+      setPhotoError("Não foi possível remover a foto.");
+    } finally {
+      setSavingPhoto(false);
+    }
+  }
+
   function resetConvenioSelection() {
-    setSelectedConvenio(userData?.convenio?.id ?? "");
+    const current = preferences.convenioId ? convenios.find(({ id }) => id === preferences.convenioId) : null;
+    setSelectedConvenio(current?.id ?? preferences.convenioId ?? "");
     setConvenioError("");
   }
 
@@ -216,11 +203,26 @@ export function UserProfilePage() {
     setSavingUser("convenio");
     setConvenioError("");
     try {
-      const { data } = await updateCurrentUserConvenio(selectedConvenio);
-      setUserData(data);
+      await setConvenio(selectedConvenio);
       setIsEditingConvenio(false);
     } catch {
       setConvenioError("Não foi possível atualizar o convênio. Tente novamente.");
+    } finally {
+      userSaveLock.current = false;
+      setSavingUser(null);
+    }
+  }
+
+  async function handleClearConvenio() {
+    if (userSaveLock.current) return;
+    userSaveLock.current = true;
+    setSavingUser("convenio");
+    setConvenioError("");
+    try {
+      await clearConvenio();
+      setIsEditingConvenio(false);
+    } catch {
+      setConvenioError("Não foi possível remover o convênio. Tente novamente.");
     } finally {
       userSaveLock.current = false;
       setSavingUser(null);
@@ -455,73 +457,37 @@ export function UserProfilePage() {
         {profileLoadError && <p className={s.formError} role="alert">{profileLoadError}</p>}
         {userData && (
           <div className={s.userCard}>
-            {userData.photo?.trim() && (
-              <img src={userData.photo} alt="Foto do usuário" />
-            )}
-
+            {userData.photo?.trim() && <img src={userData.photo} alt="Foto do usuário" />}
             <div className={s.userInfos}>
-              <h1>{userData.name || "Usuário"}</h1>
+              <h1>{userData.name || ""}</h1>
               <p>{userData.email}</p>
+              {/* TODO: telefone e data de nascimento não existem nesta API; campos escondidos. */}
             </div>
-
-            {!profileDraft && (
-              <Button type="button" onClick={startProfileEdit} disabled={savingUser !== null}>
-                Editar perfil
-              </Button>
-            )}
+            {profileDraft === null && <Button type="button" onClick={startProfileEdit} disabled={savingUser !== null}>Editar perfil</Button>}
           </div>
         )}
 
-        {/* EDIÇÃO DO PERFIL */}
+        {userData && (
+          <div className={s.editInfo}>
+            <label htmlFor="profile-photo">Foto do perfil (JPEG/PNG, até 5MB)</label>
+            <input id="profile-photo" type="file" accept="image/jpeg,image/png" disabled={savingPhoto} onChange={handlePhotoUpload} />
+            {userData.photo?.trim() && <Button type="button" onClick={handlePhotoDelete} disabled={savingPhoto}>Remover foto</Button>}
+            {savingPhoto && <p role="status">Atualizando foto...</p>}
+            {photoError && <p className={s.formError} role="alert">{photoError}</p>}
+          </div>
+        )}
 
-        {profileDraft && (
+        {/* EDIÇÃO DO PERFIL: apenas nome; e-mail/senha não são editáveis por esta API. */}
+        {profileDraft !== null && (
           <form onSubmit={handleUpdateProfile} className={s.editInfo} noValidate>
             <h1>Editar informações pessoais</h1>
-
-            <p>Altere seus dados e salve quando terminar.</p>
-
+            <p>Apenas o nome pode ser alterado. E-mail e senha usam fluxos próprios/read-only.</p>
             {profileError && <p className={s.formError} role="alert">{profileError}</p>}
-
             <fieldset className={s.inputWrapper} disabled={savingUser !== null}>
-              <Input
-                type="text"
-                id="name"
-                placeholder="Nome completo"
-                value={profileDraft.name}
-                onChange={handleChange}
-              />
-
-              <Input
-                type="email"
-                id="email"
-                placeholder="E-mail"
-                value={profileDraft.email}
-                onChange={handleChange}
-              />
-
-              <Input
-                type="tel"
-                id="phone"
-                placeholder="Telefone"
-                value={profileDraft.phone}
-                onChange={handleChange}
-              />
-
-              <Input
-                type="date"
-                id="birthDate"
-                value={profileDraft.birthDate}
-                aria-label="Data de nascimento"
-                onChange={handleChange}
-              />
-
-              <Button type="submit">
-                {savingUser === "profile" ? "Salvando..." : "Salvar alterações"}
-              </Button>
-
-              <Button type="button" onClick={() => setProfileDraft(null)}>
-                Cancelar
-              </Button>
+              <label htmlFor="name">Nome</label>
+              <Input type="text" id="name" placeholder="Nome completo" value={profileDraft} onChange={(event) => setProfileDraft(event.target.value)} />
+              <Button type="submit">{savingUser === "profile" ? "Salvando..." : "Salvar alterações"}</Button>
+              <Button type="button" onClick={() => setProfileDraft(null)}>Cancelar</Button>
             </fieldset>
           </form>
         )}
@@ -734,21 +700,18 @@ export function UserProfilePage() {
 
           {userData && (!isEditingConvenio ? (
             <>
-              {userData.convenio ? (
-                <div className={s.texts}>
-                  <p>NOME DO CONVÊNIO</p>
-
-                  <h1>{userData.convenio.name}</h1>
-
-                  <p>Hospitais credenciados:</p>
-
-                  {userData.convenio.hospitaisAceitos?.map((hospital) => (
-                    <p key={hospital}>{hospital}</p>
-                  ))}
-                </div>
-              ) : (
-                <p>Nenhum convênio vinculado.</p>
-              )}
+              {(() => {
+                const current = preferences.convenioId
+                  ? convenios.find(({ id }) => id === preferences.convenioId)
+                  : null;
+                return current ? (
+                  <div className={s.texts}>
+                    <h1>{current.name}</h1>
+                    <p>Hospitais credenciados:</p>
+                    {current.hospitaisAceitos?.map((hospital) => <p key={hospital}>{hospital}</p>)}
+                  </div>
+                ) : <p>Nenhum convênio vinculado.</p>;
+              })()}
 
               {!loadingConvenios && !convenioLoadError && (
                 convenios.length > 0 ? (
@@ -787,6 +750,7 @@ export function UserProfilePage() {
               <Button type="button" onClick={handleUpdateConvenio} disabled={!selectedConvenio || savingUser !== null}>
                 {savingUser === "convenio" ? "Salvando..." : "Salvar convênio"}
               </Button>
+              <Button type="button" onClick={handleClearConvenio} disabled={savingUser !== null}>Remover convênio</Button>
 
               <Button
                 type="button"

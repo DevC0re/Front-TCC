@@ -1,34 +1,55 @@
-import axios from 'axios'
+import axios from "axios";
+import { clearToken, getToken } from "./tokenStorage";
 
-export const api = axios.create({
-    baseURL: "https://medupp-dbbwg6bqcqbya7db.southafricanorth-01.azurewebsites.net"
-});
+// Sem URL fixa: a base vem exclusivamente de VITE_API_URL.
+const baseURL = import.meta.env.VITE_API_URL;
 
-api.interceptors.request.use((config)=> {
+const PUBLIC_AUTH_PATHS = new Set([
+  "/login",
+  "/usuario",
+  "/api/auth/google",
+  "/api/auth/confirmar",
+  "/api/auth/reenviar",
+  "/api/auth/esqueci-senha",
+  "/api/auth/validar-codigo",
+  "/api/auth/redefinir-senha",
+]);
 
-    const token = localStorage.getItem("token");
+function isPublicAuthRequest(url: string, method?: string): boolean {
+  if (PUBLIC_AUTH_PATHS.has(url)) {
+    if (url === "/usuario") return method?.toLowerCase() === "post";
+    return true;
+  }
+  return url.startsWith("/api/auth/");
+}
 
-    if(token){
+export const api = axios.create({ baseURL });
 
-        config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    return config
+api.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 api.interceptors.response.use(
-    (response)=> response,
-    (error)=>{
-        if (
-            error.response?.status === 401 && 
-            error.config.url !== "/login"  && 
-            error.config.url !== "/login/google"
-        ) {
-            
-            localStorage.removeItem("token");
-            localStorage.removeItem("userName");
-            window.location.replace("/")
-        }
-        return Promise.reject(error)
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError(error)) {
+      const status = error.response?.status;
+      const url = error.config?.url ?? "";
+      const method = error.config?.method;
+
+      // 401 em rota protegida: sessão inválida/expirada -> limpa e volta ao login.
+      if (status === 401 && !isPublicAuthRequest(url, method)) {
+        clearToken();
+        window.location.replace("/");
+      }
     }
-)
+
+    return Promise.reject(error);
+  },
+);
+
+export default api;

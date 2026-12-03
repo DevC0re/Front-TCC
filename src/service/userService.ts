@@ -1,66 +1,92 @@
 import { api } from "./api";
+import { getCurrentUserId } from "./tokenStorage";
+import type { AddressResponse } from "./addressService";
 
 export interface Convenio {
   id: string;
   name: string;
   cnpj: string;
   hospitaisAceitos: string[];
+  hospitalIds: string[];
 }
 
 export interface UserProfile {
+  id: string;
   name: string;
   email: string;
-  phone: string;
-  birthDate: string;
-  photo?: string;
-  convenio?: Convenio | null;
+  cpf?: string | null;
+  roles: string[];
+  photo?: string | null;
 }
 
-export interface UpdateUserProfile {
-  name: string;
-  email: string;
-  phone: string;
-  birthDate: string;
+/** Contrato retornado por preferências, convênio e favoritos. */
+export interface Preferencias {
+  favoritos: string[];
+  convenioId: string | null;
 }
 
-interface CreateUserRequest {
+export interface CreateUserRequest {
   name: string;
   email: string;
-  cpf?: string;
+  /** 8 a 16 caracteres */
   password: string;
-}
-export interface UserAdress{
-  road: string;
-  neighborhood: string;
-  cep: string;
-  number: number;
-  state: string;
-
+  cpf?: string;
 }
 
 export function createUser(data: CreateUserRequest) {
-  return api.post("/usuario", data);
+  return api.post<string>("/usuario", data);
 }
 
-export function getCurrentUser() {
-  return api.get<UserProfile>("/usuario/me");
+/** NÃO existe GET /usuario/me: usa `id` (UUID) do JWT. */
+export async function getUserById(id: string) {
+  const response = await api.get<UserProfile>(`/usuario/${encodeURIComponent(id)}`);
+  return response.data;
 }
 
-export function updateCurrentUser(data: UpdateUserProfile) {
-  return api.put<UserProfile>("/usuario/me", data);
+export async function getCurrentUser(): Promise<UserProfile> {
+  const id = getCurrentUserId();
+  if (!id) throw new Error("ID do usuário ausente no JWT.");
+  return getUserById(id);
+}
+
+/** PATCH /usuario/me/nome. Não existe PUT /usuario/me. */
+export function updateUserName(name: string) {
+  return api.patch<UserProfile>("/usuario/me/nome", { name });
+}
+
+/** PUT /usuario/me/foto — multipart `file`, JPEG/PNG até 5MB. */
+export function updateUserPhoto(file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return api.put<UserProfile>("/usuario/me/foto", formData);
+}
+
+export function deleteUserPhoto() {
+  return api.delete<UserProfile>("/usuario/me/foto");
 }
 
 export function getConvenios() {
   return api.get<Convenio[]>("/convenio");
 }
 
-export function updateCurrentUserConvenio(convenioId: string) {
-  return api.put<UserProfile>(
-    `/usuario/me/convenio/${convenioId}`
-  );
+export function getPreferences() {
+  return api.get<Preferencias>("/usuario/me/preferencias");
 }
 
-export function getCurrentAdress(){
+export function updateCurrentUserConvenio(convenioId: string) {
+  return api.put<Preferencias>(`/usuario/me/convenio/${encodeURIComponent(convenioId)}`);
+}
 
-  return api.get<UserAdress>(`/usuario/me/enderecos`)
+export function clearCurrentUserConvenio() {
+  return api.delete<Preferencias>("/usuario/me/convenio");
+}
+
+export function setFavorite(hospitalId: string, favorite: boolean) {
+  const url = `/usuario/me/favoritos/${encodeURIComponent(hospitalId)}`;
+  return favorite ? api.put<Preferencias>(url) : api.delete<Preferencias>(url);
+}
+
+/** GET /usuario/me/enderecos retorna ARRAY. */
+export function getCurrentAdress() {
+  return api.get<AddressResponse[]>("/usuario/me/enderecos");
 }

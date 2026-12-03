@@ -1,35 +1,20 @@
-import { Navigate, Outlet } from "react-router-dom";
-import { isTokenValid } from "../../style/utils/utils";
-import { useState } from "react";
+import { Navigate } from "react-router-dom";
+import { clearToken, getToken, isTokenValid } from "../../service/tokenStorage";
+import { HospitalProvider } from "../../contexts/HospitalContext";
 
+/** Compatibilidade: favoritos agora vivem no HospitalProvider. */
 export interface FavoritesContext {
-  favoriteIds: number[];
-  toggleFavorite: (id: number) => void;
+  favoriteIds: string[];
+  toggleFavorite: (id: string) => Promise<void>;
 }
 
 export function ProtectRoute() {
-  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
-
-  function toggleFavorite(id: number) {
-    setFavoriteIds((previous) =>
-      previous.includes(id)
-        ? previous.filter((item) => item !== id)
-        : [...previous, id],
-    );
-  }
-
-  const token = localStorage.getItem("token");
+  const token = getToken();
 
   if (!token || !isTokenValid(token)) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("userName");
-
+    clearToken();
     return <Navigate to="/" replace />;
   }
 
- return (
-  <Outlet
-    context={{ favoriteIds, toggleFavorite }}
-  />
-);
+  return <HospitalProvider />;
 }
