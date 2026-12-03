@@ -2,13 +2,14 @@ import logo from "../../assets/Logo.png";
 import s from "./Navbar.module.scss";
 import { Heart, Home, LogOut, UserRound } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 
 export function Navbar() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   function handleLogout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("userName");
+    logout();
     navigate("/");
   }
 

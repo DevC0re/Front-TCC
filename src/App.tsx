@@ -12,10 +12,12 @@ import { VerifyCodePage } from "./pages/PasswordRecovery/VerifyCodePage";
 import { ForgotPassword } from "./pages/PasswordRecovery/ForgotPassword";
 import { VerifyResetCodePage } from "./pages/PasswordRecovery/VerifyResetCodePage";
 import { ResetPassword } from "./pages/PasswordRecovery/ResetPasswordPage";
+import { AuthProvider } from "./contexts/AuthContext";
 function App() {
   return (
     <>
       <BrowserRouter>
+        <AuthProvider>
         <Routes>
           <Route path="/Signup" element={<RegisterPage />} />
 
@@ -35,6 +37,7 @@ function App() {
             <Route path="/favorites" element={<FavoritesPage/>}/>
           </Route>
         </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </>
   );
