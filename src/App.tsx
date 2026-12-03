@@ -9,6 +9,9 @@ import { AgreementsPage } from "./pages/AgreementsPage";
 import { FavoritesPage } from "./pages/FavoritePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { VerifyCodePage } from "./pages/PasswordRecovery/VerifyCodePage";
+import { ForgotPassword } from "./pages/PasswordRecovery/ForgotPassword";
+import { VerifyResetCodePage } from "./pages/PasswordRecovery/VerifyResetCodePage";
+import { ResetPassword } from "./pages/PasswordRecovery/ResetPasswordPage";
 function App() {
   return (
     <>
@@ -19,6 +22,11 @@ function App() {
           <Route path="/" element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
           <Route path="/VerifyAccount" element={<VerifyCodePage/>} />
+
+          {/* Recuperação de senha (3 etapas) */}
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/forgot-password/code" element={<VerifyResetCodePage />} />
+          <Route path="/forgot-password/reset" element={<ResetPassword />} />
           <Route element={<ProtectRoute />}>
             <Route path="/home" element={<HomePage />} />
             <Route path="/profile" element={<UserProfilePage />} />
