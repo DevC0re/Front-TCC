@@ -21,6 +21,7 @@ export function ResetPassword() {
 
     async function handleSubmit(event: FormEvent) {
         event.preventDefault();
+        if (loading) return;
         setError("");
 
         const resetToken = sessionStorage.getItem("resetToken");
@@ -93,8 +94,8 @@ export function ResetPassword() {
                         {error && <p className={s.error}>{error}</p>}
                     </div>
                     <div className={s.button}>
-                        <Button type="submit" disabled={loading}>
-                            {loading ? "Salvando..." : "Redefinir senha"}
+                        <Button type="submit" loading={loading} loadingText="Salvando...">
+                            Redefinir senha
                         </Button>
                     </div>
                 </form>

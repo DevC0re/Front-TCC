@@ -24,6 +24,7 @@ export function VerifyCodePage() {
 
   async function handleVerify(event: FormEvent) {
     event.preventDefault();
+    if (loading) return;
     setError("");
     setInfo("");
     if (!email) { setError("E-mail de verificação não encontrado."); return; }
@@ -89,12 +90,12 @@ export function VerifyCodePage() {
             {info && <p className={s.receiveCode} role="status">{info}</p>}
             <p className={s.receiveCode}>
               Não recebeu o código?
-              <button type="button" className={s.reCode} onClick={handleResend} disabled={loading || cooldown > 0}>
-                {cooldown > 0 ? `Reenviar código (${cooldown}s)` : "Reenviar código"}
+              <button type="button" className={s.reCode} onClick={handleResend} disabled={loading || cooldown > 0} aria-busy={loading}>
+                {loading ? "Enviando..." : cooldown > 0 ? `Reenviar código (${cooldown}s)` : "Reenviar código"}
               </button>
             </p>
           </div>
-          <div className={s.button}><Button type="submit" disabled={loading}>{loading ? "Verificando..." : "Verificar conta"}</Button></div>
+          <div className={s.button}><Button type="submit" loading={loading} loadingText="Confirmando...">Confirmar conta</Button></div>
         </form>
       </div>
     </div>

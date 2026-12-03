@@ -363,7 +363,6 @@ export function UserProfilePage() {
 
   async function handleDeleteAddress(id: string) {
     if (addressSaveLock.current || cepRequest.current) return;
-    if (!window.confirm("Deseja realmente excluir este endereço?")) return;
 
     await saveAddressOperation(async () => {
       await deleteAddress(id);

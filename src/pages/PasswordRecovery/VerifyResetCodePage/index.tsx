@@ -18,6 +18,7 @@ export function VerifyResetCodePage() {
   const [loading, setLoading] = useState(false);
 
   async function handleVerify() {
+    if (loading) return;
     setError("");
 
     if (!email) {
@@ -82,8 +83,8 @@ export function VerifyResetCodePage() {
           </div>
 
           <div className={s.button}>
-            <Button type="button" onClick={handleVerify} disabled={loading}>
-              {loading ? "Verificando..." : "Verificar código"}
+            <Button type="button" onClick={handleVerify} loading={loading} loadingText="Verificando...">
+              Verificar código
             </Button>
           </div>
         </div>

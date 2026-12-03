@@ -9,6 +9,7 @@ import { getHospitalById, hospitalRating, normalizeHospital, type Hospital } fro
 import { commentsForHospital, createComment, deleteComment, ratingToAssessment, assessmentToRating, type Comment } from "../../service/commentService";
 import { getCurrentUserId } from "../../service/tokenStorage";
 import { HospitalProfileSkeleton } from "../../components/HospitalProfileSkeleton";
+import { Spinner } from "../../components/Spinner";
 
 export function HospitalProfilePage() {
   const { id } = useParams();
@@ -143,7 +144,7 @@ function HospitalProfile({ hospitalId }: { hospitalId: string }) {
             <textarea className={s.reviewTextarea} value={comment} maxLength={1000} onChange={(event) => setComment(event.target.value)} placeholder="Conte como foi sua experiência..." />
             {/* TODO: fotos em avaliações só se a etapa 0 confirmar endpoints; Swagger inacessível. */}
             {reviewError && <p role="alert">{reviewError}</p>}
-            <button className={s.reviewSubmit} type="button" onClick={handleReviewSubmit} disabled={rating === 0 || reviewLoading}>{reviewLoading ? "Publicando..." : "Enviar avaliação"}</button>
+            <button className={s.reviewSubmit} type="button" onClick={handleReviewSubmit} disabled={rating === 0 || reviewLoading} aria-busy={reviewLoading}>{reviewLoading && <Spinner size={14} />}{reviewLoading ? "Publicando..." : "Enviar avaliação"}</button>
           </div>
           <div className={s.reviewsList}>
             <h1>Avaliações</h1>

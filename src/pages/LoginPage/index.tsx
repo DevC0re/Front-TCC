@@ -30,6 +30,7 @@ export function LoginPage() {
 
   const handleLogin = async (event: FormEvent) => {
     event.preventDefault();
+    if (isLoading) return;
     setError("");
 
     if (!lForm.email || !lForm.password) {
@@ -60,6 +61,7 @@ export function LoginPage() {
   };
 
   const handleSuccess = async (response: CredentialResponse) => {
+    if (isLoading) return;
     const cred = response.credential;
     if (!cred) {
       setError("Não foi possível entrar com o Google. Tente novamente.");
@@ -130,10 +132,10 @@ export function LoginPage() {
             <div className={s.forgotPass}><Link to="/forgot-password">Esqueceu minha senha?</Link></div>
           </div>
           {error && <p className={s.errorMensage} role="alert">{error}</p>}
-          <Button type="submit" disabled={isLoading}>{isLoading ? "Conectando" : "Conecte-se"}</Button>
+          <Button type="submit" loading={isLoading} loadingText="Entrando...">Conecte-se</Button>
         </form>
         <div className={s.googleContainer}>
-          <GoogleLogin onSuccess={handleSuccess} onError={handleFailure} />
+          <GoogleLogin onSuccess={handleSuccess} onError={handleFailure} containerProps={{ "aria-disabled": isLoading }} />
         </div>
         <div className={s.signInTxt}>
           <div className={s.terms}><span>Você não tem uma conta? </span><Link to="/signup">Clique aqui</Link></div>

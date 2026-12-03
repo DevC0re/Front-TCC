@@ -15,6 +15,7 @@ export function ForgotPassword() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (loading) return;
     setError("");
 
     const trimmedEmail = email.trim();
@@ -64,8 +65,8 @@ export function ForgotPassword() {
             {error && <p className={s.error}>{error}</p>}
           </div>
           <div className={s.button}>
-            <Button type="submit" disabled={loading}>
-              {loading ? "Enviando..." : "Enviar instrução de redefinição"}
+            <Button type="submit" loading={loading} loadingText="Enviando...">
+              Enviar instrução de redefinição
             </Button>
           </div>
         </form>
