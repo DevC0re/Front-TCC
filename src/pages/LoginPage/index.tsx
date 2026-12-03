@@ -1,117 +1,143 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import axios from "axios";
+import { GoogleLogin } from "@react-oauth/google";
+import type { CredentialResponse } from "@react-oauth/google";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import hospital from "../../assets/Hospital.jpg";
 import s from "./LoginPage.module.scss";
-import google from "../../assets/googleIcon.svg"
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 
+interface LoginForm {
+  email: string;
+  password: string;
+}
+
+interface LocationState {
+  message?: string;
+}
 
 export function LoginPage() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [lForm, setLForm] = useState<LoginForm>({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const location = useLocation();
+  const success = (location.state as LocationState | null)?.message;
+  const { login, loginWithGoogle } = useAuth();
 
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState("")
-  const navigate = useNavigate()
-  const handleLogin = (event: FormEvent) => {
-
+  const handleLogin = async (event: FormEvent) => {
     event.preventDefault();
+    setError("");
 
-    const userData = localStorage.getItem("user")
-
-    if (!email || !password) {
-
-      setError("Preencha todos os campos")
-      return
+    if (!lForm.email || !lForm.password) {
+      setError("Preencha todos os campos");
+      return;
     }
 
-    if (!userData) {
-      setError("Nenhuma conta cadastrada. Crie uma conta primeiro")
-      return
+    try {
+      setIsLoading(true);
+      // POST /login { email, senha } -> JWT string; AuthContext chama GET /usuario/{id}.
+      await login(lForm.email, lForm.password);
+      navigate("/home");
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          setError("E-mail ou senha incorretos; confirme se sua conta está ativa.");
+        } else if (error.response?.status === 429) {
+          setError("Muitas tentativas. Aguarde e tente novamente.");
+        } else {
+          setError("Não foi possível entrar. Tente novamente.");
+        }
+      } else {
+        setError("Não foi possível entrar. Tente novamente.");
+      }
+    } finally {
+      setIsLoading(false);
     }
-    const user = JSON.parse(userData)
+  };
 
-    if (email !== user.email || password !== user.password) {
-      setError("Email ou senha incorretos. Por favor, verifique")
-      return
-
+  const handleSuccess = async (response: CredentialResponse) => {
+    const cred = response.credential;
+    if (!cred) {
+      setError("Não foi possível entrar com o Google. Tente novamente.");
+      return;
     }
-    localStorage.setItem("isLoggedIn", "true")
-    navigate("/Home")
-  }
 
+    try {
+      setError("");
+      setIsLoading(true);
+      // Google envia idToken; sessão MedUp vem de POST /api/auth/google.
+      await loginWithGoogle(cred);
+      navigate("/home");
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          setError("Não foi possível validar a sua conta Google");
+        } else if (error.response?.status === 403) {
+          setError("Conta inativa. Verifique seu acesso.");
+        } else if (error.response?.status === 409) {
+          setError("Já existe uma conta com este e-mail. Entre com sua senha ou recupere o acesso.");
+        } else if (error.response?.status === 500 || error.response?.status === 503) {
+          setError("Google indisponível no momento. Tente novamente mais tarde.");
+        } else {
+          setError("Não foi possível entrar com o Google. Tente novamente.");
+        }
+      } else {
+        setError("Não foi possível entrar com o Google. Tente novamente.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleFailure = () => setError("Não foi possível entrar com o Google. Tente novamente.");
 
   return (
     <div className={s.registerContainer}>
-      <div className={s.rightSection}>
-        <img src={hospital} alt="" />
-      </div>
-
+      <div className={s.rightSection}><img src={hospital} alt="" /></div>
       <div className={s.leftSection}>
         <h1 className={s.text}>Login</h1>
-        <form onSubmit={handleLogin} className={s.form}>
-
+        {success && <p role="status">{success}</p>}
+        <form onSubmit={handleLogin} className={s.form} noValidate>
           <div className={s.field}>
             <label htmlFor="email">E-mail</label>
-
             <Input
               type="email"
               id="email"
               placeholder="Digite seu e-mail"
-              value={email}
+              value={lForm.email}
+              autoComplete="email"
               onChange={(event) => {
-                setEmail(event.target.value)
-                setError("")
+                setLForm((previous) => ({ ...previous, email: event.target.value }));
+                setError("");
               }}
-
-              error={!!error}
             />
           </div>
-
-
           <div className={s.field}>
-
             <label htmlFor="password">Senha</label>
-
             <Input
               id="password"
               placeholder="********"
               variant="password"
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value)
-                setError("")
-              }
-              }
+              value={lForm.password}
+              autoComplete="current-password"
+              onChange={(event) => setLForm((previous) => ({ ...previous, password: event.target.value }))}
               error={!!error}
             />
-
-            <div className={s.forgotPass}>
-
-              <a href="http://">Esqueceu sua senha?</a>
-            </div>
+            <div className={s.forgotPass}><Link to="/forgot-password">Esqueceu minha senha?</Link></div>
           </div>
-
-          {error && <p className={s.errorMensage}>{error}</p>}
-
-          <Button type="submit">Conecte-se</Button>
-
-        </form >
-
+          {error && <p className={s.errorMensage} role="alert">{error}</p>}
+          <Button type="submit" disabled={isLoading}>{isLoading ? "Conectando" : "Conecte-se"}</Button>
+        </form>
         <div className={s.googleContainer}>
-          <button className={s.loginGoogle}> <img src={google} alt="Logo do google" />Faça login com o google</button>
+          <GoogleLogin onSuccess={handleSuccess} onError={handleFailure} />
         </div>
-
         <div className={s.signInTxt}>
-          <p>
-            <div className={s.terms}>
-              <span>Você não tem uma conta? </span>
-              <Link to="/signup">Clique aqui</Link>
-            </div>
-          </p>
+          <div className={s.terms}><span>Você não tem uma conta? </span><Link to="/signup">Clique aqui</Link></div>
         </div>
-
       </div>
     </div>
   );

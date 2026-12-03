@@ -1,0 +1,176 @@
+@use "../../style/utils/variables" as *;
+
+.body {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+
+  background-color: $sky-blue;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  min-width: 0;
+  min-height: 100vh;
+  padding: 20px 32px;
+  box-sizing: border-box;
+}
+
+/* PESQUISA */
+
+.searchBar {
+  display: flex;
+  align-items: center;
+
+  padding: 10px;
+
+  background-color: $white;
+  border-radius: 10px;
+
+  > div {
+    width: 100%;
+    max-width: 400px;
+  }
+}
+
+/* CONTEÚDO */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  padding: 32px 0;
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    color: #1a1a1a;
+  }
+
+  p {
+    margin: 0;
+    color: $neutral-500;
+    font-size: 16px;
+  }
+}
+
+/* HOSPITAIS */
+
+.hospitalContainer {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+
+  background-color: $white;
+  border-radius: 12px;
+}
+
+.hospitalList {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, 320px), 1fr)
+  );
+
+  gap: 20px;
+}
+
+/* ESTADO VAZIO */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 280px;
+  padding: 24px;
+  gap: 12px;
+
+  text-align: center;
+  color: $teal;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    color: $navy;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: $neutral-500;
+  }
+}
+
+/* CONTADOR */
+
+.footer {
+  display: flex;
+  justify-content: center;
+
+  padding: 12px;
+
+  background-color: $white;
+  border-radius: 10px;
+}
+
+.favoriteCount {
+  padding: 10px 20px;
+
+  background-color: #e5f2f7;
+  color: $navy;
+
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+  .main {
+    padding: 20px;
+  }
+
+  .hospitalContainer {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .body {
+    display: block;
+  }
+
+  .main {
+    padding: 14px 14px 96px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+  }
+
+  .header p {
+    font-size: 14px;
+  }
+
+  .hospitalList {
+    grid-template-columns: 1fr;
+  }
+
+  .searchBar > div {
+    max-width: none;
+  }
+}

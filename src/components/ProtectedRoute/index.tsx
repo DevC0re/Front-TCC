@@ -1,22 +1,20 @@
-import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
+import { clearToken, getToken, isTokenValid } from "../../service/tokenStorage";
+import { HospitalProvider } from "../../contexts/HospitalContext";
 
-interface ProtectRouteProps {
-
-    children: ReactNode
+/** Compatibilidade: favoritos agora vivem no HospitalProvider. */
+export interface FavoritesContext {
+  favoriteIds: string[];
+  toggleFavorite: (id: string) => Promise<void>;
 }
 
-export function ProtectRoute({ children }: ProtectRouteProps) {
+export function ProtectRoute() {
+  const token = getToken();
 
+  if (!token || !isTokenValid(token)) {
+    clearToken();
+    return <Navigate to="/" replace />;
+  }
 
-    const sign = localStorage.getItem("isLoggedIn")
-
-    if (sign !== "true") {
-        return <Navigate to={"/"} />
-
-    }
-
-    return children
-
-
+  return <HospitalProvider />;
 }

@@ -39,7 +39,7 @@
 
 .text {
   color: #000;
-  padding-top: 174px;
+  padding-top: 100px;
 }
 .form {
   display: flex;
@@ -112,4 +112,54 @@
   gap: 6px;
   align-self: stretch;
   color: red;
+}
+
+@media (max-width: 1400px), (max-height: 900px) {
+  .leftSection {
+    min-width: 0;
+    gap: 32px;
+    padding: 48px 24px 32px;
+  }
+
+  .text {
+    padding-top: 0;
+  }
+
+  .form,
+  .googleContainer {
+    width: min(100%, 400px);
+  }
+
+  .form input,
+  .form > button,
+  .loginGoogle {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .loginGoogle {
+    height: auto;
+    min-height: 62px;
+    gap: 12px;
+    padding: 8px 16px;
+  }
+
+  .rightSection img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .rightSection::after {
+    height: min(800px, 100%);
+  }
+}
+
+@media (max-width: 900px) {
+  .rightSection {
+    display: none;
+  }
+
+  .leftSection {
+    padding-inline: 16px;
+  }
 }

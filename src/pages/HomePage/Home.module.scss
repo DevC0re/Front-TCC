@@ -1,0 +1,263 @@
+@use "../../style/utils/variables.scss" as *;
+
+/* =========================
+   PÁGINA
+========================= */
+
+.body {
+  display: flex;
+
+  width: 100%;
+  min-height: 100vh;
+
+  background-color: $sky-blue;
+}
+
+.main {
+  flex: 1;
+
+  min-width: 0;
+  min-height: 100vh;
+
+  padding: 20px 32px 40px;
+
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================
+   PESQUISA
+========================= */
+
+.searchBar {
+  width: 100%;
+  min-height: 60px;
+
+  padding: 10px;
+
+  box-sizing: border-box;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background-color: white;
+
+  border-radius: 10px;
+}
+
+.searchInput {
+  width: 100%;
+
+  min-width: 0;
+
+  padding: 10px 14px;
+
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  background-color: $neutral-200;
+
+  border-radius: 10px;
+}
+
+/* Caso exista um input dentro */
+.searchInput input {
+  width: 100%;
+
+  border: none;
+  outline: none;
+
+  background-color: transparent;
+
+  font: inherit;
+}
+
+/* =========================
+   CONTEÚDO
+========================= */
+
+.box {
+  width: 100%;
+
+  padding: 40px 0;
+
+  box-sizing: border-box;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  margin-bottom: 24px;
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+/* =========================
+   CARDS / CARROSSEL
+========================= */
+
+.carousel {
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+
+  gap: 28px;
+}
+
+.boxHighlight,
+.boxNearby {
+  width: 100%;
+
+  padding: 24px;
+
+  box-sizing: border-box;
+
+  background-color: $white;
+
+  border-radius: 12px;
+
+  margin-top: 24px;
+}
+
+.boxHighlight h2,
+.boxNearby h2 {
+  margin-top: 0;
+}
+
+/* =========================
+   DESKTOP MENOR
+========================= */
+
+@media (max-width: 1200px) {
+  .main {
+    padding: 20px 24px 36px;
+  }
+
+  .carousel {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+
+    gap: 22px;
+  }
+}
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 900px) {
+  .main {
+    padding: 18px;
+  }
+
+  .box {
+    padding: 30px 0;
+  }
+
+  .boxHighlight,
+  .boxNearby {
+    padding: 20px;
+  }
+
+  .carousel {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+
+    gap: 18px;
+  }
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 700px) {
+  .body {
+    display: block;
+  }
+
+  .main {
+    width: 100%;
+
+    padding: 14px 14px 100px;
+
+    box-sizing: border-box;
+  }
+
+  .searchBar {
+    min-height: 54px;
+
+    padding: 8px;
+  }
+
+  .box {
+    padding: 24px 0;
+  }
+
+  .text {
+    margin-bottom: 18px;
+
+    h1 {
+      font-size: 24px;
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
+
+  .boxHighlight,
+  .boxNearby {
+    width: 100%;
+
+    padding: 16px;
+
+    margin-top: 16px;
+  }
+
+  .carousel {
+    grid-template-columns: 1fr;
+
+    gap: 18px;
+  }
+}
+
+/* =========================
+   MOBILE PEQUENO
+========================= */
+
+@media (max-width: 500px) {
+  .main {
+    padding: 12px 10px 96px;
+  }
+
+  .searchInput {
+    padding: 8px 10px;
+  }
+
+  .box {
+    padding: 20px 0;
+  }
+
+  .boxHighlight,
+  .boxNearby {
+    padding: 12px;
+  }
+
+  .carousel {
+    gap: 14px;
+  }
+}
