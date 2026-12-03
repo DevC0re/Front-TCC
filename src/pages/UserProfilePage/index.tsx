@@ -13,6 +13,8 @@ import {
 } from "../../service/userService";
 import { useHospitals } from "../../contexts/HospitalContext";
 import { AddressCard } from "../../components/AddressCard";
+import { Skeleton } from "../../components/Skeleton";
+import { UserProfileSkeleton } from "../../components/UserProfileSkeleton";
 
 import { AddressMap } from "../../components/AddressMap";
 
@@ -453,7 +455,7 @@ export function UserProfilePage() {
 
         {/* PERFIL */}
 
-        {loadingProfile && <p role="status">Carregando perfil...</p>}
+        {loadingProfile && <UserProfileSkeleton />}
         {profileLoadError && <p className={s.formError} role="alert">{profileLoadError}</p>}
         {userData && (
           <div className={s.userCard}>
@@ -523,7 +525,10 @@ export function UserProfilePage() {
           )}
 
           {loadingAddresses ? (
-            <p role="status">Carregando endereços...</p>
+            <div className={s.addressList} role="status" aria-busy="true" aria-label="Carregando endereços">
+              <Skeleton height="150px" />
+              <Skeleton height="150px" />
+            </div>
           ) : (
             <>
               {addresses.length === 0 &&
@@ -695,7 +700,7 @@ export function UserProfilePage() {
 
           {convenioLoadError && <p className={s.formError} role="alert">{convenioLoadError}</p>}
           {convenioError && <p className={s.formError} role="alert">{convenioError}</p>}
-          {(loadingProfile || loadingConvenios) && <p role="status">Carregando dados do convênio...</p>}
+          {(loadingProfile || loadingConvenios) && <div role="status" aria-busy="true" aria-label="Carregando dados do convênio"><Skeleton height="22px" width="180px" /><Skeleton className={s.editAgreement} height="44px" width="100%" /></div>}
           {profileLoadError && <p>O vínculo com seu convênio está indisponível.</p>}
 
           {userData && (!isEditingConvenio ? (

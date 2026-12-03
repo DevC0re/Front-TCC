@@ -8,6 +8,7 @@ import { useHospitals } from "../../contexts/HospitalContext";
 import { getHospitalById, hospitalRating, normalizeHospital, type Hospital } from "../../service/hospitalService";
 import { commentsForHospital, createComment, deleteComment, ratingToAssessment, assessmentToRating, type Comment } from "../../service/commentService";
 import { getCurrentUserId } from "../../service/tokenStorage";
+import { HospitalProfileSkeleton } from "../../components/HospitalProfileSkeleton";
 
 export function HospitalProfilePage() {
   const { id } = useParams();
@@ -98,7 +99,7 @@ function HospitalProfile({ hospitalId }: { hospitalId: string }) {
   }
 
   if (!hospitalId) return <NotFoundPage />;
-  if (hospitalLoading || loading) return <div className={s.body}><Navbar /><p role="status">Carregando hospital...</p></div>;
+  if (hospitalLoading || loading) return <div className={s.body}><Navbar /><HospitalProfileSkeleton /></div>;
   if (hospitalError || error) return <div className={s.body}><Navbar /><p role="alert">{hospitalError || error}</p></div>;
   if (!hospital) return <NotFoundPage />;
 
