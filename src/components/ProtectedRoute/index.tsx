@@ -1,6 +1,8 @@
 import { Navigate } from "react-router-dom";
 import { clearToken, getToken, isTokenValid } from "../../service/tokenStorage";
 import { HospitalProvider } from "../../contexts/HospitalContext";
+import { useAuth } from "../../hooks/useAuth";
+import { PageLoader } from "../PageLoader";
 
 /** Compatibilidade: favoritos agora vivem no HospitalProvider. */
 export interface FavoritesContext {
@@ -9,6 +11,12 @@ export interface FavoritesContext {
 }
 
 export function ProtectRoute() {
+  const { isLoading, restoreSession } = useAuth();
+
+  if (isLoading) {
+    return <PageLoader message="Restaurando sessão..." onRetry={restoreSession} />;
+  }
+
   const token = getToken();
 
   if (!token || !isTokenValid(token)) {

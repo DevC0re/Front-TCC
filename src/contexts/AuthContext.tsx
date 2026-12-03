@@ -54,7 +54,10 @@ function fromProfile(profile: UserProfile): AuthUser {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(() => userFromToken(getToken()));
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(() => {
+    const token = getToken();
+    return !!token && isTokenValid(token);
+  });
 
   const applyToken = useCallback(async (token: string) => {
     clearToken();
@@ -77,16 +80,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const restoreSession = useCallback(async () => {
-    const token = getToken();
-    const base = userFromToken(token);
-    setUser(base);
-    if (base?.id) {
-      try {
-        const profile = await getCurrentUser();
-        setUser(fromProfile(profile));
-      } catch {
-        // Mantém identidade JWT local se GET /usuario/{id} falhar.
+    setIsLoading(true);
+    try {
+      const token = getToken();
+      const base = userFromToken(token);
+      setUser(base);
+      if (base?.id) {
+        try {
+          const profile = await getCurrentUser();
+          setUser(fromProfile(profile));
+        } catch {
+          // Mantém identidade JWT local se GET /usuario/{id} falhar.
+        }
       }
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -116,11 +124,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => { void restoreSession(); }, 0);
     const onStorage = (event: StorageEvent) => {
-      if (event.key === "token" || event.key === null) void restoreSession();
+      if (event.key === "token" || event.key === null) {
+        window.setTimeout(() => { void restoreSession(); }, 0);
+      }
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("storage", onStorage);
+    };
   }, [restoreSession]);
 
   const value = useMemo<AuthContextValue>(() => ({

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Outlet } from "react-router-dom";
+import { PageLoader } from "../components/PageLoader";
 import { getComments, type Comment } from "../service/commentService";
 import { getHospitals, hospitalRating, normalizeHospital, type Hospital } from "../service/hospitalService";
 import {
@@ -172,7 +173,7 @@ export function HospitalProvider({ children }: { children?: ReactNode }) {
 
   return (
     <HospitalContext.Provider value={value}>
-      {children ?? <Outlet />}
+      {loading ? <PageLoader message="Carregando hospitais..." onRetry={refresh} /> : (children ?? <Outlet />)}
     </HospitalContext.Provider>
   );
 }
