@@ -2,9 +2,11 @@ import { ChevronLeft } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import s from "./AgreementsPage.module.scss";
 import { HospitalCard } from "../../components/HospitalCard";
+import { HospitalCardSkeleton } from "../../components/HospitalCardSkeleton";
 import { Navbar } from "../../components/Navbar";
 import { useHospitals } from "../../contexts/HospitalContext";
 import type { Convenio } from "../../service/userService";
+import { useDelayedLoading } from "../../hooks/useDelayedLoading";
 
 function normalizeAgreementName(name: string) {
   return name.normalize("NFD").replace(/\p{M}/gu, "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -30,6 +32,7 @@ export function AgreementsPage() {
   const { name } = useParams();
   const { hospitals, convenios, loading, error } = useHospitals();
 
+  const showSkeletons = useDelayedLoading(loading, 200, 400);
   const convenioName = readAgreementName(name ?? "");
   const normalizedName = normalizeAgreementName(convenioName);
   const convenio = convenios.find(({ name }) => normalizeAgreementName(name) === normalizedName) ?? null;
@@ -51,11 +54,14 @@ export function AgreementsPage() {
             <div><h2>Hospitais credenciados</h2><p>Consulte a cobertura específica do seu plano antes do atendimento.</p></div>
             <span className={s.hospitalCount}>{acceptedHospitals.length} {acceptedHospitals.length === 1 ? "hospital" : "hospitais"}</span>
           </div>
-          {loading && <p role="status">Carregando...</p>}
           {error && <p role="alert">{error}</p>}
           {/* TODO: API não oferece rota/trajeto nem horário/status; não inventar. */}
-          {!loading && acceptedHospitals.length === 0 ? (
-            <div><p>Nenhum hospital cadastrado para este convênio.</p></div>
+          {showSkeletons ? (
+            <div className={s.hospitalList} role="status" aria-busy="true" aria-label="Carregando hospitais">
+              {Array.from({ length: 4 }, (_, index) => <HospitalCardSkeleton key={index} variant="convenio" />)}
+            </div>
+          ) : !loading && acceptedHospitals.length === 0 ? (
+            <div><p>Nenhum hospital encontrado</p></div>
           ) : (
             <div className={s.hospitalList}>
               {acceptedHospitals.map((hospital) => <HospitalCard key={hospital.id} {...hospital} variant="convenio" onOpen={() => navigate(`/hospital/${hospital.id}`)} />)}

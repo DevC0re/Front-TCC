@@ -36,6 +36,7 @@ export function RegisterPage() {
 
   const handleSingIn = async (event: FormEvent) => {
     event.preventDefault();
+    if (isLoading) return;
     setEData({});
     let hasError = false;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -125,7 +126,7 @@ export function RegisterPage() {
               onChange={(event) => { setFData((p) => ({ ...p, confirmPassword: event.target.value })); setEData((p) => ({ ...p, confirmPassword: "" })); }} />
             {eData.confirmPassword && <span className={s.errorMensage}>{eData.confirmPassword}</span>}
           </div>
-          <Button type="submit" disabled={isLoading}>{isLoading ? "Criando conta..." : "Criar nova conta"}</Button>
+          <Button type="submit" loading={isLoading} loadingText="Criando conta...">Criar nova conta</Button>
         </form>
         <div className={s.loginTxt}><div className={s.terms}><span>Você já tem uma conta? </span><Link to="/">Faça o Login</Link></div></div>
         <div className={s.termsNotice}>

@@ -21,6 +21,7 @@ export function ResetPassword() {
 
     async function handleSubmit(event: FormEvent) {
         event.preventDefault();
+        if (loading) return;
         setError("");
 
         const resetToken = sessionStorage.getItem("resetToken");
@@ -71,11 +72,10 @@ export function ResetPassword() {
                         <h1>Nova senha</h1>
                         <p>Digite sua nova senha. Você precisará entrar novamente após a redefinição.</p>
                     </div>
-                    <div className={s.form}>
+                    <div className={s.fields}>
                         <label htmlFor="nova-senha">Nova senha</label>
                         <Input
                             id="nova-senha"
-                            className={s.input}
                             placeholder="*********"
                             variant="password"
                             value={novaSenha}
@@ -84,7 +84,6 @@ export function ResetPassword() {
                         <label htmlFor="confirmar-senha">Confirme sua senha</label>
                         <Input
                             id="confirmar-senha"
-                            className={s.input}
                             placeholder="*********"
                             variant="password"
                             value={confirmacao}
@@ -93,8 +92,8 @@ export function ResetPassword() {
                         {error && <p className={s.error}>{error}</p>}
                     </div>
                     <div className={s.button}>
-                        <Button type="submit" disabled={loading}>
-                            {loading ? "Salvando..." : "Redefinir senha"}
+                        <Button type="submit" loading={loading} loadingText="Salvando...">
+                            Redefinir senha
                         </Button>
                     </div>
                 </form>
