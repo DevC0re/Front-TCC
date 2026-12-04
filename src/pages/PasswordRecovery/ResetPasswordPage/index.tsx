@@ -72,7 +72,7 @@ export function ResetPassword() {
                         <h1>Nova senha</h1>
                         <p>Digite sua nova senha. Você precisará entrar novamente após a redefinição.</p>
                     </div>
-                    <div className={s.form}>
+                    <div className={s.fields}>
                         <label htmlFor="nova-senha">Nova senha</label>
                         <Input
                             id="nova-senha"
