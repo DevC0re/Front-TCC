@@ -16,11 +16,11 @@ interface InputProps extends InputHTMLAttributes <HTMLInputElement> {
 } 
 
 
-export function Input({ type, id , placeholder, variant= "default",error, ...rest }: InputProps ){
-    
+export function Input({ type, id , placeholder, variant= "default",error, className, ...rest }: InputProps ){
+
     const [isPasswordVisible, setIsPasswordVisible] = useState(false)
-    
-    const resolvedType = 
+
+    const resolvedType =
     variant==="password"
     ?isPasswordVisible
     ?"text"
@@ -29,16 +29,15 @@ export function Input({ type, id , placeholder, variant= "default",error, ...res
 
 
     return(
-        <div className={s.inputWrapper}>
-        {variant ==="search" && <Search className={s.search}/>} 
-        <input 
-        className={`${s.input} ${error ? s.inputError:""}`}
+        <div className={`${s.inputWrapper}${variant==="password" ? ` ${s.hasToggle}` : ""}`}>
+        {variant ==="search" && <Search className={s.search}/>}
+        <input
         type = {resolvedType}
         id = {id}
         placeholder = {placeholder}
         {...rest}
-        
-        /> 
+        className={[s.input, error ? s.inputError : "", className ?? ""].filter(Boolean).join(" ")}
+        />
         
         {variant === "password" && (
             <button
