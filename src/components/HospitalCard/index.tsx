@@ -20,7 +20,7 @@ function Rating({ rating, reviewCount }: { rating?: number; reviewCount?: number
   return (
     <div className={s.rating}>
       <Star className={s.ratingStar} fill="currentColor" />
-      {rating === undefined ? <p>Sem avaliações</p> : <p>{rating.toFixed(1)}</p>}
+      {rating === undefined ? <p>-</p> : <p>{rating.toFixed(1)}</p>}
       {reviewCount !== undefined && <small>{reviewCount}</small>}
     </div>
   );
