@@ -3,6 +3,7 @@
 .registerContainer {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: $sky-blue;
   flex-direction: row-reverse;
 }
@@ -31,6 +32,7 @@
 
 .leftSection {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   flex-direction: column;
@@ -45,6 +47,8 @@
   display: flex;
   gap: 24px;
   flex-direction: column;
+  width: min(100%, 400px);
+  min-width: 0;
 }
 .field {
   display: flex;
@@ -112,6 +116,20 @@
   gap: 6px;
   align-self: stretch;
   color: red;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Container do botão Google (iframe de terceiros): nunca estourar a largura */
+.googleContainer {
+  width: min(100%, 400px);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.googleContainer iframe,
+.googleContainer > * {
+  max-width: 100%;
 }
 
 @media (max-width: 1400px), (max-height: 900px) {
