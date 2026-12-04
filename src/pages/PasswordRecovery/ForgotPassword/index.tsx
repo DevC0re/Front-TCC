@@ -56,7 +56,6 @@ export function ForgotPassword() {
             <Input
               id="email"
               type="email"
-              className={s.form}
               placeholder="Digite seu e-mail"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
