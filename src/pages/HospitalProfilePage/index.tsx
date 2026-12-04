@@ -8,6 +8,9 @@ import { useHospitals } from "../../contexts/HospitalContext";
 import { getHospitalById, hospitalRating, normalizeHospital, type Hospital } from "../../service/hospitalService";
 import { commentsForHospital, createComment, deleteComment, ratingToAssessment, assessmentToRating, type Comment } from "../../service/commentService";
 import { getCurrentUserId } from "../../service/tokenStorage";
+import { HospitalProfileSkeleton } from "../../components/HospitalProfileSkeleton";
+import { Spinner } from "../../components/Spinner";
+import { useDelayedLoading } from "../../hooks/useDelayedLoading";
 
 export function HospitalProfilePage() {
   const { id } = useParams();
@@ -33,6 +36,12 @@ function HospitalProfile({ hospitalId }: { hospitalId: string }) {
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
   const reviewSectionRef = useRef<HTMLDivElement>(null);
   const currentUserId = getCurrentUserId();
+  const showSkeletons = useDelayedLoading(hospitalLoading || loading, 200, 400);
+
+  function scrollToReview() {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reviewSectionRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  }
 
   useEffect(() => {
     let active = true;
@@ -98,7 +107,7 @@ function HospitalProfile({ hospitalId }: { hospitalId: string }) {
   }
 
   if (!hospitalId) return <NotFoundPage />;
-  if (hospitalLoading || loading) return <div className={s.body}><Navbar /><p role="status">Carregando hospital...</p></div>;
+  if (hospitalLoading || loading) return <div className={s.body}><Navbar />{showSkeletons ? <HospitalProfileSkeleton /> : null}</div>;
   if (hospitalError || error) return <div className={s.body}><Navbar /><p role="alert">{hospitalError || error}</p></div>;
   if (!hospital) return <NotFoundPage />;
 
@@ -111,7 +120,7 @@ function HospitalProfile({ hospitalId }: { hospitalId: string }) {
     <div className={s.body}>
       <Navbar />
       <div className={s.main}>
-        <HospitalCard {...chosen} rating={hospitalRatingValue} reviewCount={reviewCount} variant="profile" onReviewClick={() => reviewSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        <HospitalCard {...chosen} rating={hospitalRatingValue} reviewCount={reviewCount} variant="profile" onReviewClick={scrollToReview}
           favorite={favoriteIds.includes(chosen.id)} onToggleFavorite={() => toggleFavorite(chosen.id)} />
         <div className={s.cardWrapper}>
           <div className={s.informationsBox}>
@@ -142,7 +151,7 @@ function HospitalProfile({ hospitalId }: { hospitalId: string }) {
             <textarea className={s.reviewTextarea} value={comment} maxLength={1000} onChange={(event) => setComment(event.target.value)} placeholder="Conte como foi sua experiência..." />
             {/* TODO: fotos em avaliações só se a etapa 0 confirmar endpoints; Swagger inacessível. */}
             {reviewError && <p role="alert">{reviewError}</p>}
-            <button className={s.reviewSubmit} type="button" onClick={handleReviewSubmit} disabled={rating === 0 || reviewLoading}>{reviewLoading ? "Publicando..." : "Enviar avaliação"}</button>
+            <button className={s.reviewSubmit} type="button" onClick={handleReviewSubmit} disabled={rating === 0 || reviewLoading} aria-busy={reviewLoading}>{reviewLoading && <Spinner size={14} />}{reviewLoading ? "Publicando..." : "Enviar avaliação"}</button>
           </div>
           <div className={s.reviewsList}>
             <h1>Avaliações</h1>

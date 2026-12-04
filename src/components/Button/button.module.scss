@@ -1,10 +1,28 @@
 @use "../../style/utils/variables" as *;
 
-.button{
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: $teal;
+  width: 400px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 16px;
+  color: white;
+  border-radius: 9999px;
+  text-align: center;
+  /* Permitir quebrar rótulos e nunca estourar containers estreitos */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
-    background-color: $teal;
-    width: 400px;
-    height: 44px;
-    color: white;
-    border-radius: 9999px;
+.button:disabled { opacity: 0.65; cursor: not-allowed; }
+.spinner { flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
 }

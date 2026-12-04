@@ -1,5 +1,6 @@
 import s from "./AddressCard.module.scss";
 import { MapPin, Pencil, Trash2, Star } from "lucide-react";
+import { useState } from "react";
 import type { AddressResponse } from "../../service/addressService";
 
 interface AddressCardProps {
@@ -17,6 +18,8 @@ export function AddressCard({
   onDelete,
   onSetPrimary,
 }: AddressCardProps) {
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
   return (
     <div className={s.addressCard}>
       <div className={s.addressHeader}>
@@ -75,15 +78,18 @@ export function AddressCard({
           Editar
         </button>
 
-        <button
-          type="button"
-          className={s.deleteButton}
-          disabled={disabled}
-          onClick={() => onDelete(address.id)}
-        >
-          <Trash2 size={16} />
-          Excluir
-        </button>
+        {confirmingDelete ? (
+          <>
+            <button type="button" className={s.deleteButton} disabled={disabled} onClick={() => { setConfirmingDelete(false); onDelete(address.id); }}>
+              <Trash2 size={16} /> Confirmar exclusão
+            </button>
+            <button type="button" disabled={disabled} onClick={() => setConfirmingDelete(false)}>Cancelar</button>
+          </>
+        ) : (
+          <button type="button" className={s.deleteButton} disabled={disabled} onClick={() => setConfirmingDelete(true)}>
+            <Trash2 size={16} /> Excluir
+          </button>
+        )}
       </div>
     </div>
   );

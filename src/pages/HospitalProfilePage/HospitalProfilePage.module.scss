@@ -2,6 +2,7 @@
 .body {
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
 
   display: flex;
 
@@ -37,10 +38,15 @@
   gap: 40px;
 }
 
+.cardWrapper > * {
+  min-width: 0;
+}
+
 /* INFORMAÇÕES */
 
 .informationsBox {
-  min-height: 247px;
+  /* min-height auto: blocos escondidos quando a API não tem dado não deixam espaço vazio */
+  min-height: auto;
 
   padding: 28px;
 
@@ -67,6 +73,7 @@
 
   h2 {
     margin: 0;
+    min-width: 0;
 
     font-size: 18px;
   }
@@ -117,6 +124,7 @@
 
   p {
     margin: 0;
+    min-width: 0;
 
     padding: 10px 18px;
 
@@ -126,6 +134,7 @@
 
     font-size: 14px;
     font-weight: 600;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -160,6 +169,7 @@
 
   p {
     margin: 0;
+    min-width: 0;
 
     padding: 10px 20px;
 
@@ -169,6 +179,7 @@
 
     font-size: 14px;
     font-weight: 600;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -262,15 +273,19 @@
   gap: 24px;
 }
 
+.reviewSection > * {
+  min-width: 0;
+}
+
 .reviewsList {
   width: 100%;
+  min-width: 0;
   background: #ffffff;
   border-radius: 18px;
   padding: 28px;
   box-sizing: border-box;
   max-height: 420px;
   overflow-y: auto;
-  
 
   h1 {
     margin: 0;
@@ -296,6 +311,8 @@
   border: none;
   background: transparent;
   padding: 0;
+  min-width: 44px;
+  min-height: 44px;
   cursor: pointer;
   font-size: 34px;
   line-height: 1;
@@ -376,6 +393,7 @@
 
 .reviewCard {
   padding: 18px;
+  min-width: 0;
 
   border: 1px solid #e7eaf0;
   border-radius: 14px;
@@ -383,19 +401,33 @@
   background: #fafafa;
 }
 
+.reviewCard > button {
+  min-height: 44px;
+  min-width: 44px;
+  margin-top: 14px;
+  padding: 8px 0;
+}
+
 .reviewHeader {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
+  min-width: 0;
+
+  > div {
+    min-width: 0;
+  }
 
   strong {
     font-size: 15px;
+    overflow-wrap: anywhere;
   }
 
   small {
     color: #8b93a1;
     white-space: nowrap;
+    flex-shrink: 0;
   }
 }
 
@@ -410,6 +442,7 @@
   margin: 14px 0 0;
 
   color: #4b5563;
+  overflow-wrap: anywhere;
 
   font-size: 14px;
   line-height: 1.6;

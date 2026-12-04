@@ -53,11 +53,14 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+  min-width: 0;
 
   h2 {
     font-size: 18px;
     font-weight: 600;
     color: #1f2937;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -88,6 +91,8 @@
     gap: 8px;
 
     padding: 10px 14px;
+    min-height: 44px;
+    min-width: 0;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
 
