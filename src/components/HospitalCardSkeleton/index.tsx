@@ -24,7 +24,7 @@ export function HospitalCardSkeleton({ variant = "default" }: HospitalCardSkelet
 
   return (
     <article className={`${variant === "profile" ? cardStyles.profileCard : cardStyles.card} ${s.card}`} aria-hidden="true">
-      <Skeleton className={cardStyles.img} height="200px" />
+      <Skeleton className={cardStyles.img} height={variant === "profile" ? "280px" : "200px"} />
       <div className={cardStyles.favorite}>
         <Skeleton height="22px" width="68%" />
         <Skeleton className={cardStyles.favoriteIcon} width="28px" height="28px" shape="circle" />
