@@ -6,6 +6,7 @@ import { HospitalCardSkeleton } from "../../components/HospitalCardSkeleton";
 import { Navbar } from "../../components/Navbar";
 import { useHospitals } from "../../contexts/HospitalContext";
 import type { Convenio } from "../../service/userService";
+import { useDelayedLoading } from "../../hooks/useDelayedLoading";
 
 function normalizeAgreementName(name: string) {
   return name.normalize("NFD").replace(/\p{M}/gu, "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -31,6 +32,7 @@ export function AgreementsPage() {
   const { name } = useParams();
   const { hospitals, convenios, loading, error } = useHospitals();
 
+  const showSkeletons = useDelayedLoading(loading, 200, 400);
   const convenioName = readAgreementName(name ?? "");
   const normalizedName = normalizeAgreementName(convenioName);
   const convenio = convenios.find(({ name }) => normalizeAgreementName(name) === normalizedName) ?? null;
@@ -54,11 +56,11 @@ export function AgreementsPage() {
           </div>
           {error && <p role="alert">{error}</p>}
           {/* TODO: API não oferece rota/trajeto nem horário/status; não inventar. */}
-          {loading ? (
+          {showSkeletons ? (
             <div className={s.hospitalList} role="status" aria-busy="true" aria-label="Carregando hospitais">
               {Array.from({ length: 4 }, (_, index) => <HospitalCardSkeleton key={index} variant="convenio" />)}
             </div>
-          ) : acceptedHospitals.length === 0 ? (
+          ) : !loading && acceptedHospitals.length === 0 ? (
             <div><p>Nenhum hospital encontrado</p></div>
           ) : (
             <div className={s.hospitalList}>

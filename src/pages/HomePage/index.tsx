@@ -6,6 +6,7 @@ import { HospitalCardSkeleton } from "../../components/HospitalCardSkeleton";
 import { Navbar } from "../../components/Navbar";
 import { useHospitals } from "../../contexts/HospitalContext";
 import { getUserName } from "../../service/tokenStorage";
+import { useDelayedLoading } from "../../hooks/useDelayedLoading";
 import s from "./Home.module.scss";
 
 export function HomePage() {
@@ -14,6 +15,7 @@ export function HomePage() {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
+  const showSkeletons = useDelayedLoading(loading, 200, 400);
   const filteredHospitals = hospitals.filter((hospital) => hospital.name.toLowerCase().includes(search.toLowerCase()));
   // TODO: API não tem endpoint de distância; “próximos” não é filtrado inventando localização.
   const nearbyHospitals = filteredHospitals;
@@ -32,8 +34,8 @@ export function HomePage() {
             <p>Encontre os melhores serviços da sua região</p>
           </div>
           <div className={s.boxHighlight}>
-            <div className={s.carousel} aria-busy={loading} role={loading ? "status" : undefined} aria-label={loading ? "Carregando hospitais" : undefined}>
-              {loading ? Array.from({ length: 4 }, (_, index) => <HospitalCardSkeleton key={index} />) : filteredHospitals.length > 0 ? filteredHospitals.map((hospital) => (
+            <div className={s.carousel} aria-busy={showSkeletons} role={showSkeletons ? "status" : undefined} aria-label={showSkeletons ? "Carregando hospitais" : undefined}>
+              {showSkeletons ? Array.from({ length: 4 }, (_, index) => <HospitalCardSkeleton key={index} />) : filteredHospitals.length > 0 ? filteredHospitals.map((hospital) => (
                 <HospitalCard key={hospital.id} onOpen={() => navigate(`/hospital/${hospital.id}`)} image={hospital.image} name={hospital.name}
                   address={hospital.address} rating={hospital.rating} reviewCount={hospital.reviewCount} favorite={favoriteIds.includes(hospital.id)}
                   onToggleFavorite={() => toggleFavorite(hospital.id)} />
@@ -44,8 +46,8 @@ export function HomePage() {
         <div className={s.box}>
           <div className={s.text}><h1>Mais próximos de você</h1><p>Serviços de saúde (sem filtro de proximidade da API)</p></div>
           <div className={s.boxNearby}>
-            <div className={s.carousel} aria-busy={loading} role={loading ? "status" : undefined}>
-              {loading ? Array.from({ length: 4 }, (_, index) => <HospitalCardSkeleton key={index} />) : nearbyHospitals.map((hospital) => (
+            <div className={s.carousel} aria-busy={showSkeletons} role={showSkeletons ? "status" : undefined}>
+              {showSkeletons ? Array.from({ length: 4 }, (_, index) => <HospitalCardSkeleton key={index} />) : nearbyHospitals.map((hospital) => (
                 <HospitalCard key={hospital.id} onOpen={() => navigate(`/hospital/${hospital.id}`)} image={hospital.image} name={hospital.name}
                   address={hospital.address} rating={hospital.rating} reviewCount={hospital.reviewCount} favorite={favoriteIds.includes(hospital.id)}
                   onToggleFavorite={() => toggleFavorite(hospital.id)} />

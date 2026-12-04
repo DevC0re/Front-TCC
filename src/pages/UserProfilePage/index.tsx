@@ -15,6 +15,7 @@ import { useHospitals } from "../../contexts/HospitalContext";
 import { AddressCard } from "../../components/AddressCard";
 import { Skeleton } from "../../components/Skeleton";
 import { UserProfileSkeleton } from "../../components/UserProfileSkeleton";
+import { useDelayedLoading } from "../../hooks/useDelayedLoading";
 
 import { AddressMap } from "../../components/AddressMap";
 
@@ -84,6 +85,9 @@ export function UserProfilePage() {
   const [searchingCep, setSearchingCep] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
   const addressBusy = searchingCep || savingAddress;
+  const showProfileSkeleton = useDelayedLoading(loadingProfile, 200, 400);
+  const showAddressSkeletons = useDelayedLoading(loadingAddresses, 200, 400);
+  const showConvenioSkeletons = useDelayedLoading(loadingProfile || loadingConvenios, 200, 400);
 
   useEffect(() => {
     let active = true;

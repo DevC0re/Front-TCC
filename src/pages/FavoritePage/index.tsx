@@ -7,11 +7,13 @@ import { Input } from "../../components/Input";
 import { HospitalCard } from "../../components/HospitalCard";
 import { HospitalCardSkeleton } from "../../components/HospitalCardSkeleton";
 import { useHospitals } from "../../contexts/HospitalContext";
+import { useDelayedLoading } from "../../hooks/useDelayedLoading";
 
 export function FavoritesPage() {
   const navigate = useNavigate();
   const { hospitals, favoriteIds, toggleFavorite, loading, error } = useHospitals();
   const [search, setSearch] = useState("");
+  const showSkeletons = useDelayedLoading(loading, 200, 400);
 
   const favoriteHospitals = hospitals.filter((hospital) => favoriteIds.includes(hospital.id));
   const filteredHospitals = favoriteHospitals.filter((hospital) => hospital.name.toLowerCase().includes(search.trim().toLowerCase()));
@@ -26,8 +28,8 @@ export function FavoritesPage() {
         <section className={s.content}>
           <div className={s.header}><h1>Favoritos</h1><p>Seus hospitais salvos para acessar mais rápido</p></div>
           {error && <p role="alert">{error}</p>}
-          <div className={s.hospitalContainer} aria-busy={loading}>
-            {loading ? (
+          <div className={s.hospitalContainer} aria-busy={showSkeletons}>
+            {showSkeletons ? (
               <div className={s.hospitalList} role="status" aria-label="Carregando favoritos">
                 {Array.from({ length: 4 }, (_, index) => <HospitalCardSkeleton key={index} />)}
               </div>

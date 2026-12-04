@@ -10,6 +10,7 @@ import { commentsForHospital, createComment, deleteComment, ratingToAssessment, 
 import { getCurrentUserId } from "../../service/tokenStorage";
 import { HospitalProfileSkeleton } from "../../components/HospitalProfileSkeleton";
 import { Spinner } from "../../components/Spinner";
+import { useDelayedLoading } from "../../hooks/useDelayedLoading";
 
 export function HospitalProfilePage() {
   const { id } = useParams();
@@ -35,6 +36,7 @@ function HospitalProfile({ hospitalId }: { hospitalId: string }) {
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
   const reviewSectionRef = useRef<HTMLDivElement>(null);
   const currentUserId = getCurrentUserId();
+  const showSkeletons = useDelayedLoading(hospitalLoading || loading, 200, 400);
 
   useEffect(() => {
     let active = true;
@@ -100,7 +102,7 @@ function HospitalProfile({ hospitalId }: { hospitalId: string }) {
   }
 
   if (!hospitalId) return <NotFoundPage />;
-  if (hospitalLoading || loading) return <div className={s.body}><Navbar /><HospitalProfileSkeleton /></div>;
+  if (hospitalLoading || loading) return <div className={s.body}><Navbar />{showSkeletons ? <HospitalProfileSkeleton /> : null}</div>;
   if (hospitalError || error) return <div className={s.body}><Navbar /><p role="alert">{hospitalError || error}</p></div>;
   if (!hospital) return <NotFoundPage />;
 

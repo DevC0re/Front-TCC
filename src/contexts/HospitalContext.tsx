@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from "react";
 import { Outlet } from "react-router-dom";
 import { PageLoader } from "../components/PageLoader";
+import { useDelayedLoading } from "../hooks/useDelayedLoading";
 import { getComments, type Comment } from "../service/commentService";
 import { getHospitals, hospitalRating, normalizeHospital, type Hospital } from "../service/hospitalService";
 import {
@@ -156,6 +157,8 @@ export function HospitalProvider({ children }: { children?: ReactNode }) {
     }
   }, [applyPreferences, preferences]);
 
+  const showLoading = useDelayedLoading(loading, 200, 400);
+
   const value = useMemo<HospitalContextValue>(() => ({
     hospitals,
     comments,
@@ -173,7 +176,7 @@ export function HospitalProvider({ children }: { children?: ReactNode }) {
 
   return (
     <HospitalContext.Provider value={value}>
-      {loading ? <PageLoader message="Carregando hospitais..." onRetry={refresh} /> : (children ?? <Outlet />)}
+      {loading ? (showLoading ? <PageLoader message="Carregando hospitais..." onRetry={refresh} /> : null) : (children ?? <Outlet />)}
     </HospitalContext.Provider>
   );
 }

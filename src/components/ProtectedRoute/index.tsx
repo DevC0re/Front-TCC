@@ -3,6 +3,7 @@ import { clearToken, getToken, isTokenValid } from "../../service/tokenStorage";
 import { HospitalProvider } from "../../contexts/HospitalContext";
 import { useAuth } from "../../hooks/useAuth";
 import { PageLoader } from "../PageLoader";
+import { useDelayedLoading } from "../../hooks/useDelayedLoading";
 
 /** Compatibilidade: favoritos agora vivem no HospitalProvider. */
 export interface FavoritesContext {
@@ -12,9 +13,10 @@ export interface FavoritesContext {
 
 export function ProtectRoute() {
   const { isLoading, restoreSession } = useAuth();
+  const showLoading = useDelayedLoading(isLoading, 200, 400);
 
   if (isLoading) {
-    return <PageLoader message="Restaurando sessão..." onRetry={restoreSession} />;
+    return showLoading ? <PageLoader message="Restaurando sessão..." onRetry={restoreSession} /> : null;
   }
 
   const token = getToken();
