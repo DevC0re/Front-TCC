@@ -76,7 +76,6 @@ export function ResetPassword() {
                         <label htmlFor="nova-senha">Nova senha</label>
                         <Input
                             id="nova-senha"
-                            className={s.input}
                             placeholder="*********"
                             variant="password"
                             value={novaSenha}
@@ -85,7 +84,6 @@ export function ResetPassword() {
                         <label htmlFor="confirmar-senha">Confirme sua senha</label>
                         <Input
                             id="confirmar-senha"
-                            className={s.input}
                             placeholder="*********"
                             variant="password"
                             value={confirmacao}
