@@ -68,18 +68,17 @@ export function VerifyResetCodePage() {
             </p>
           </div>
 
-          <div className={s.form}>
+          <div className={s.input}>
             <label htmlFor="reset-code">Código</label>
             <Input
               id="reset-code"
-              className={s.input}
               placeholder="Código de 6 dígitos"
               value={codigo}
               maxLength={6}
               inputMode="numeric"
               onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))}
             />
-            {error && <p className={s.error}>{error}</p>}
+            {error && <p className={s.error} role="alert">{error}</p>}
           </div>
 
           <div className={s.button}>
