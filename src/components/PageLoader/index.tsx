@@ -15,8 +15,8 @@ export function PageLoader({
   onRetry,
   retryLabel = "Tentar novamente",
   slowMessage = "Estamos acordando o servidor, pode levar alguns segundos...",
-  slowAfterMs = 4000,
-  timeoutMs = 20000,
+  slowAfterMs = 400000,
+  timeoutMs = 2000000,
 }: PageLoaderProps) {
   const [slow, setSlow] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
