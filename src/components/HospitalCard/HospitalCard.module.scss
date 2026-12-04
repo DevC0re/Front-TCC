@@ -48,11 +48,14 @@
   font-size: 22px;
   font-weight: 700;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .favoriteIcon {
   width: 28px;
   height: 28px;
+  min-width: 44px;
+  min-height: 44px;
 
   padding: 0;
   margin-top: 2px;
@@ -73,6 +76,7 @@
   align-items: center;
 
   width: 100%;
+  min-width: 0;
 
   margin-top: 14px;
   gap: 6px;
@@ -80,10 +84,12 @@
 
 .route p {
   margin: 0;
+  min-width: 0;
 
   font-size: 20px;
   font-weight: 400;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .mapPin {
@@ -220,6 +226,9 @@
 
     width: 100%;
     height: 100%;
+    min-height: 280px;
+
+    align-self: stretch;
 
     object-fit: cover;
 
@@ -569,6 +578,7 @@
     font-size: 22px;
     font-weight: 600;
     color: #1a1a1a;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -580,6 +590,9 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
+  min-width: 0;
+  min-height: 44px;
+  overflow-wrap: anywhere;
 
   &:hover {
     text-decoration: underline;
