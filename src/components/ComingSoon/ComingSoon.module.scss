@@ -19,7 +19,15 @@
     gap: 15px;
 
     padding: 30px;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
 
     background-color: $white;
     border-radius: 10px;
+}
+
+.modal button{
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 20px;
 }
