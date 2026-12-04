@@ -38,6 +38,11 @@ function HospitalProfile({ hospitalId }: { hospitalId: string }) {
   const currentUserId = getCurrentUserId();
   const showSkeletons = useDelayedLoading(hospitalLoading || loading, 200, 400);
 
+  function scrollToReview() {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reviewSectionRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  }
+
   useEffect(() => {
     let active = true;
     if (!hospitalId) return;
@@ -115,7 +120,7 @@ function HospitalProfile({ hospitalId }: { hospitalId: string }) {
     <div className={s.body}>
       <Navbar />
       <div className={s.main}>
-        <HospitalCard {...chosen} rating={hospitalRatingValue} reviewCount={reviewCount} variant="profile" onReviewClick={() => reviewSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        <HospitalCard {...chosen} rating={hospitalRatingValue} reviewCount={reviewCount} variant="profile" onReviewClick={scrollToReview}
           favorite={favoriteIds.includes(chosen.id)} onToggleFavorite={() => toggleFavorite(chosen.id)} />
         <div className={s.cardWrapper}>
           <div className={s.informationsBox}>

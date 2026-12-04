@@ -8,7 +8,7 @@ export function HospitalCardSkeleton({ variant = "default" }: HospitalCardSkelet
   if (variant === "convenio") {
     return (
       <article className={`${cardStyles.convenioCard} ${s.convenio}`} aria-hidden="true">
-        <Skeleton className={cardStyles.convenioImage} height="180px" />
+        <Skeleton className={cardStyles.convenioImage} height="100px" />
         <div className={cardStyles.convenioContent}>
           <Skeleton height="24px" width="68%" />
           <div className={cardStyles.convenioActions}>
@@ -24,7 +24,7 @@ export function HospitalCardSkeleton({ variant = "default" }: HospitalCardSkelet
 
   return (
     <article className={`${variant === "profile" ? cardStyles.profileCard : cardStyles.card} ${s.card}`} aria-hidden="true">
-      <Skeleton className={cardStyles.img} height="220px" />
+      <Skeleton className={cardStyles.img} height="200px" />
       <div className={cardStyles.favorite}>
         <Skeleton height="22px" width="68%" />
         <Skeleton className={cardStyles.favoriteIcon} width="28px" height="28px" shape="circle" />

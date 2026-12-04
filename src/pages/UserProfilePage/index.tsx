@@ -458,7 +458,7 @@ export function UserProfilePage() {
 
         {/* PERFIL */}
 
-        {loadingProfile && <UserProfileSkeleton />}
+        {loadingProfile && showProfileSkeleton && <UserProfileSkeleton />}
         {profileLoadError && <p className={s.formError} role="alert">{profileLoadError}</p>}
         {userData && (
           <div className={s.userCard}>
@@ -527,12 +527,12 @@ export function UserProfilePage() {
             </p>
           )}
 
-          {loadingAddresses ? (
+          {showAddressSkeletons ? (
             <div className={s.addressList} role="status" aria-busy="true" aria-label="Carregando endereços">
               <Skeleton height="150px" />
               <Skeleton height="150px" />
             </div>
-          ) : (
+          ) : !loadingAddresses ? (
             <>
               {addresses.length === 0 &&
                 !isEditingAddress &&
@@ -555,7 +555,7 @@ export function UserProfilePage() {
                 ))}
               </div>
             </>
-          )}
+          ) : null}
 
           {isEditingAddress && (
             <form
@@ -703,7 +703,7 @@ export function UserProfilePage() {
 
           {convenioLoadError && <p className={s.formError} role="alert">{convenioLoadError}</p>}
           {convenioError && <p className={s.formError} role="alert">{convenioError}</p>}
-          {(loadingProfile || loadingConvenios) && <div role="status" aria-busy="true" aria-label="Carregando dados do convênio"><Skeleton height="22px" width="180px" /><Skeleton className={s.editAgreement} height="44px" width="100%" /></div>}
+          {(loadingProfile || loadingConvenios) && showConvenioSkeletons && <div role="status" aria-busy="true" aria-label="Carregando dados do convênio"><Skeleton height="22px" width="180px" /><Skeleton className={s.editAgreement} height="44px" width="100%" /></div>}
           {profileLoadError && <p>O vínculo com seu convênio está indisponível.</p>}
 
           {userData && (!isEditingConvenio ? (
