@@ -84,7 +84,7 @@ export function VerifyCodePage() {
           </div>
           <div className={s.input}>
             <label htmlFor="verification-code">Insira o código</label>
-            <Input id="verification-code" className={s.form} placeholder="Código de 6 dígitos" value={codigo} maxLength={6} inputMode="numeric"
+            <Input id="verification-code" placeholder="Código de 6 dígitos" value={codigo} maxLength={6} inputMode="numeric"
               onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))} />
             {error && <p className={s.error} role="alert">{error}</p>}
             {info && <p className={s.receiveCode} role="status">{info}</p>}
